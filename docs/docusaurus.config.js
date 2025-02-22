@@ -12,10 +12,10 @@ const config = {
   tagline: "Dinosaurs are cool",
   favicon: "img/inteli.svg",
   // Set the production url of your site here
-  url: "https://github.com/021Antonio/ComputerVisionForLibras",
+  url: "https://github.com/021Antonio",
   // Set the /<baseUrl>/ pathname under which your site is served
   // For GitHub pages deployment, it is often '/<projectName>/'
-  baseUrl: "/021Antonio/ComputerVisionForLibras",
+  baseUrl: "/ComputerVisionForLibras",
   // GitHub pages deployment config.
   // If you aren't using GitHub pages, you don't need these.
   organizationName: "facebook", // Usually your GitHub org/user name.
