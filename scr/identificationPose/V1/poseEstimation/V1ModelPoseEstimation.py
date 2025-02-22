@@ -9,7 +9,7 @@ modelAbsolutePath = os.path.abspath(modelPath)
 model = YOLO(modelAbsolutePath)
 
 #Aceess the camera
-camera = cv2.VideoCapture(1)
+camera = cv2.VideoCapture(0)
 
 # Verify if the camera is opened
 if not camera.isOpened():
