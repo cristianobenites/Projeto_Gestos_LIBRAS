@@ -58,7 +58,7 @@ const config = {
       // Replace with your project's social card
       image: "img/inteli.svg",
       navbar: {        
-        title: "Grupo5",
+        title: "Computer Vision For Libras",
         logo: {
           alt: "My Site Logo",
           src: "img/inteli.svg",

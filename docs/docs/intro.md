@@ -10,6 +10,15 @@ O objetivo deste projeto é criar uma plataforma voltada ao ensino da Libras. Ut
 
 Durante nossas discussões, decidimos que a plataforma será composta por um site interativo, que acompanhará o usuário ao longo de sua jornada de aprendizado, disponibilizando um histórico de progresso e, possivelmente, incorporando elementos de gamificação para motivar o incentivar o contínuo.
 
+# Integrantes do time de projeto
+
+<center>
+| Nome completo                     |
+|-----------------------------------|
+| Antônio Ribeiro Cavalcante        |
+| Yasmin Vitória Rocha de Jesus     |
+</center>
+
 ## Descrição do Projeto 
 
 Desde 1991, a Lei 8.213 obriga as empresas a reservar uma parte de suas vagas para funcionários com algum tipo de deficiência. Para firmas que tenham entre 100 e 200 trabalhadores, por exemplo, a cota é de 2%. Porém, a inclusão efetiva nem sempre ocorre. ( Agência Senado). Em um artigo de 2024 (fonte), evidencia a carência de acessibilidade, o preconceito, sobretudo, a falta de preparação das empresas como dificuldades predominantes que impedem a inserção de surdos no mercado de trabalho.
