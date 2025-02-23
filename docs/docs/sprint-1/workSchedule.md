@@ -19,8 +19,8 @@ Sprint 1 (17/02/2025 - 28/02/2025)
 
 Sprint 2 (03/03/2025 - 14/03/2025)
 - Task 1: Potential agents who can assist us
-- Tarefa 2: Acceptance Overview
-- Tarefa 3: POC
+- Task 2: Acceptance Overview
+- Task 3: POC
 
 Sprint 3 (17/03/2025 - 28/03/2025)
 - Task 1: Interview people with hearing disabilities
