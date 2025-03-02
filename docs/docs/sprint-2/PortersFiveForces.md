@@ -29,3 +29,8 @@ Essa abordagem permite compreender os desafios e oportunidades do setor primári
 * Organizações podem lançar projetos open source, sendo potenciais concorrentes indiretos.  
 * **Estratégia de mitigação**: Criar uma forte presença de marca, patrocinar pesquisas sobre IA aplicada à acessibilidade e firmar parcerias institucionais/empresariais para legitimar a plataforma.
 
+Referências:
+Novas tecnologias para a comunicação em libras: https://intranet.pe.senac.br/dr/ascom/congresso/anais/2015/arquivos/pdf/poster/ACESSIBILIDADE%20PARA%20SURDO%20NOVAS%20TECNOLOGIAS%20PARA%20A%20COMUNICA%C3%87%C3%83O%20EM%20LIBRAS.pdf
+Libras para Empresas: https://www.conectelibras.com/blog/categories/empresas-inclusivas
+Hand Talk aproxima surdos e ouvintes por meio da Inteligência Artificial: https://institutocaldeira.org.br/blog/hand-talk-aproxima-surdos-e-ouvintes-por-meio-da-inteligencia-artificial/
+Saiba por que o mercado de Libras está em expansão: https://www.correio24horas.com.br/minha-bahia/saiba-por-que-o-mercado-de-libras-esta-em-expansao-0224
