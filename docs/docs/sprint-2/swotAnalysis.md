@@ -37,3 +37,5 @@ A análise SWOT é uma ferramenta estratégica utilizada para avaliar os pontos 
 - **Barreiras Econômicas e Institucionais:** Limitações orçamentárias e falta de políticas públicas robustas podem dificultar a implementação e expansão do projeto.
 - **Concorrência:** Surgimento de outras soluções e plataformas de ensino de Libras que podem disputar o mesmo mercado.
 - **Desafios na Personalização:** Necessidade de constante adaptação das metodologias para atender às diversas necessidades dos alunos surdos e de diferentes perfis.
+
+![SWOT Analysis](../assets/swot.png)
