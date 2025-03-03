@@ -14,7 +14,8 @@ Sprint 1 (17/02/2025 - 28/02/2025)
 - Task 3: SWOT analysis
 - Task 4: Competitor matrix
 - Task 5: Target audience analysis
-- Task 6: Demand analysis
+- ~~Task 6: Demand analysis~~
+(This item has been rescheduled to Sprint 5. It was decided that a more in-depth research regarding users and companies is necessary for this task. After these studies, we will be able to conduct a detailed and comprehensive analysis.)
 - Task 7: Statistical research of existing initiatives (forms)
 
 Sprint 2 (03/03/2025 - 14/03/2025)

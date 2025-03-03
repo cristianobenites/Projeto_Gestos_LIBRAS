@@ -3,91 +3,90 @@ title: Market Analysis
 sidebar_position: 2
 ---
 
-# Análise de Mercado: Plataforma de Ensino de Libras com Visão Computacional
+# Market Analysis: Computer Vision-Based Libras Teaching Platform
 
-## Contexto e Objetivo
+## Context and Objective
 
-O objetivo deste projeto é desenvolver uma plataforma inovadora para o ensino da Língua Brasileira de Sinais (Libras), utilizando tecnologia de visão computacional para capturar e avaliar os sinais realizados pelos usuários.
-A plataforma terá como foco principal fornecer feedback imediato sobre a precisão dos sinais, além de oferecer uma funcionalidade que permitirá ao usuário inserir uma frase e receber imagens ou vídeos demonstrando os sinais correspondentes.
-A proposta é promover um aprendizado dinâmico, prático e envolvente, incorporando elementos de gamificação e acompanhamento do progresso do usuário.
+The objective of this project is to develop an innovative platform for teaching Brazilian Sign Language (Libras), using computer vision technology to capture and evaluate the signs performed by users.
+The platform will primarily focus on providing immediate feedback on the accuracy of the signs, as well as offering a feature that allows users to input a phrase and receive images or videos demonstrating the corresponding signs.
+The proposal aims to promote dynamic, practical, and engaging learning by incorporating gamification elements and user progress tracking.
 
-## Dados Demográficos e Mercado Potencial
+## Demographic Data and Potential Market
 
-No Brasil, existem aproximadamente 10,7 milhões de pessoas com algum grau de perda auditiva, das quais cerca de 2,3 milhões são consideradas como tendo deficiência auditiva, segundo a legislação brasileira.
-Dentre essas, aproximadamente 284 mil pessoas utilizam a Libras como principal meio de comunicação. Esses números indicam um mercado significativo para soluções que promovam a inclusão e o ensino da Libras.
+In Brazil, there are approximately 10.7 million people with some degree of hearing loss, of which about 2.3 million are considered to have hearing disabilities according to Brazilian legislation.
+Among these, approximately 284,000 people use Libras as their primary means of communication. These numbers indicate a significant market for solutions that promote inclusion and the teaching of Libras.
 
-No mercado de trabalho:
+In the job market:
 
-- 43% dos surdos estão empregados em organizações privadas.
-- 37% atuam como autônomos.
+- 43% of deaf individuals are employed in private organizations.
+- 37% work as freelancers.
 
-No entanto, muitos enfrentam dificuldades no ambiente profissional, como:
+However, many face challenges in the professional environment, such as:
 
-- Falta de intérpretes de Libras.
-- Ausência de adaptações razoáveis.
-- Preconceito em relação às suas capacidades.
+- Lack of Libras interpreters.
+- Absence of reasonable accommodations.
+- Prejudice regarding their capabilities.
 
-Isso evidencia a necessidade de soluções que não apenas ensinem Libras, mas também promovam a inclusão social e profissional da comunidade surda.
+This highlights the need for solutions that not only teach Libras but also promote the social and professional inclusion of the deaf community.
 
+## Challenges in Teaching Libras
 
-## Desafios no Ensino de Libras
+Teaching Brazilian Sign Language (Libras) is crucial for the inclusion of the deaf community. However, this process faces challenges that compromise the quality of learning and the effectiveness of communication.
 
-O ensino da Língua Brasileira de Sinais (Libras) é fundamental para a inclusão da comunidade surda. Contudo, esse processo enfrenta desafios que comprometem a qualidade do aprendizado e a efetividade da comunicação.
+**Main challenges:**
 
-**Principais desafios:**
+- **Insufficient Teacher Training:** Many educators do not receive adequate preparation to teach Libras effectively.
+- **Limited Teaching Resources:** There is a scarcity of specific materials, such as high-quality books and videos.
+- **Lack of Institutional Support:** Not all institutions provide adequate support, such as interpreters and technological resources.
+- **Awareness and Inclusion:** Lack of awareness about the importance of Libras and the inclusion of the deaf community.
+- **Adaptation of Methodologies:** Teaching Libras requires specific methodological approaches to meet the needs of deaf students.
 
-- **Formação Insuficiente de Professores:** Muitos educadores não recebem a preparação adequada para ensinar Libras de forma eficaz.
-- **Recursos Didáticos Limitados:** Há escassez de materiais específicos, como livros e vídeos de alta qualidade.
-- **Falta de Apoio Institucional:** Nem todas as instituições oferecem suporte adequado, como intérpretes e recursos tecnológicos.
-- **Conscientização e Inclusão:** Falta de sensibilização sobre a importância da Libras e a inclusão da comunidade surda.
-- **Adaptação de Metodologias:** O ensino de Libras exige abordagens metodológicas específicas para atender às necessidades dos alunos surdos.
+## Impact of Technology on Teaching Libras
 
-## Impacto da Tecnologia no Ensino de Libras
+Technology plays an essential role in innovating the teaching of Libras, providing interactive and personalized learning experiences.
 
-A tecnologia tem um papel essencial na inovação do ensino de Libras, proporcionando experiências de aprendizado interativas e personalizadas.
+Tools that have transformed this area:
 
-Ferramentas que têm transformado essa área:
+- **Visual and Interactive Resources:** Videos, animations, and educational games that make learning more engaging.
+- **Online Platforms:** Courses and tutorials that offer flexibility for self-paced learning.
+- **Augmented Reality (AR) and Virtual Reality (VR):** Immersive environments that simulate real-life situations for practicing Libras.
+- **Sign Recognition Software:** Artificial intelligence that provides real-time feedback on the accuracy of signs.
 
-- **Recursos Visuais e Interativos:** Vídeos, animações e jogos educativos que tornam o aprendizado mais envolvente.
-- **Plataformas Online:** Cursos e tutoriais que oferecem flexibilidade para o aprendizado no próprio ritmo.
-- **Realidade Aumentada (AR) e Realidade Virtual (VR):** Ambientes imersivos que simulam situações reais para a prática de Libras.
-- **Softwares de Reconhecimento de Sinais:** Inteligência artificial que fornece feedback em tempo real sobre a precisão dos sinais.
+## Expected Reactions of Students to Technology
 
-## Expectativa das Reações dos Alunos à Tecnologia
+Technology has been widely welcomed by students, as it enhances the learning of Libras through interactive resources and adaptability to individual needs.
 
-A tecnologia tem sido amplamente bem recebida pelos alunos, pois potencializa o aprendizado da Libras por meio de recursos interativos e adaptáveis às necessidades individuais.
+<h3>Observed benefits:</h3>
 
-<h3>Benefícios observados:</h3>
+- **Increases Engagement:** Visual and interactive resources make classes more attractive.
+- **Offers Flexibility:** Online platforms allow students to learn at their own pace.
+- **Provides Immediate Feedback:** Sign recognition software helps students quickly correct errors.
+- **Promotes Inclusion:** Facilitates communication between deaf and hearing students, creating a more inclusive environment.
+- **Motivation:** Educational games and playful activities make learning more stimulating.
 
-- **Aumenta o Engajamento:** Recursos visuais e interativos tornam as aulas mais atrativas.
-- **Oferece Flexibilidade:** Plataformas online permitem que os alunos aprendam no seu próprio ritmo.
-- **Fornece Feedback Imediato:** Softwares de reconhecimento de sinais ajudam os alunos a corrigir erros rapidamente.
-- **Promove Inclusão:** Facilita a comunicação entre alunos surdos e ouvintes, criando um ambiente mais inclusivo.
-- **Motivação:** Jogos educativos e atividades lúdicas tornam o aprendizado mais estimulante.
+## Challenges of the Deaf Community in Brazil
 
-## Desafios da Comunidade Surda no Brasil
+The deaf community in Brazil faces significant challenges that impact their full inclusion in society.
 
-A comunidade surda no Brasil enfrenta desafios significativos que impactam sua inclusão plena na sociedade.
+<h3>Main challenges:</h3>
 
-<h3>Principais desafios:</h3>
+- **Education:** Lack of inclusive projects in schools and universities.
+- **Health:** Difficulties in medical care due to the scarcity of professionals proficient in Libras.
+- **Employment and Income:** Despite the Quota Law, many deaf individuals still face barriers in the job market.
+- **Access to Information:** Limited use of Libras in media and on the internet.
+- **Social Inclusion:** Barriers that prevent the full inclusion of the deaf community in society.
 
-- **Educação:** Falta de projetos inclusivos nas escolas e universidades.
-- **Saúde:** Dificuldades no atendimento médico devido à escassez de profissionais que dominem Libras.
-- **Emprego e Renda:** Apesar da Lei de Cotas, muitos surdos ainda enfrentam barreiras no mercado de trabalho.
-- **Acesso à Informação:** Uso limitado de Libras nos meios de comunicação e na internet.
-- **Inclusão Social:** Barreiras que impedem a plena inclusão da comunidade surda na sociedade.
+## Conclusion and Opportunities for the Platform
 
-## Conclusão e Oportunidades para a Plataforma
+Market analysis reveals a significant opportunity for creating a Libras teaching platform using computer vision.
 
-A análise do mercado revela uma oportunidade significativa para a criação de uma plataforma de ensino de Libras utilizando visão computacional.
+The platform can address important gaps, such as:
 
-A plataforma pode preencher lacunas importantes, como:
-
-- Falta de recursos didáticos de qualidade.
-- Necessidade de feedback imediato.
-- Promoção da inclusão social e profissional da comunidade surda.
-- Além disso, a gamificação e o acompanhamento do progresso do usuário podem aumentar o engajamento e a motivação, tornando o aprendizado mais acessível e eficaz.
-- A plataforma também pode contribuir para a inclusão digital da comunidade surda, oferecendo ferramentas que facilitem a comunicação e o acesso à informação.
+- Lack of high-quality teaching resources.
+- Need for immediate feedback.
+- Promotion of social and professional inclusion of the deaf community.
+- Additionally, gamification and user progress tracking can increase engagement and motivation, making learning more accessible and effective.
+- The platform can also contribute to the digital inclusion of the deaf community by offering tools that facilitate communication and access to information.
 
 ## Referências
 

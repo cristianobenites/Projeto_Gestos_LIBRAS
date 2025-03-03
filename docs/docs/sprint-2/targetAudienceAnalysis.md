@@ -3,71 +3,66 @@ title: Target Audience Analysis
 sidebar_position: 6
 ---
 
-O mercado de educação de libras é um nicho ainda pouco explorado. No Brasil há apenas, cerca de 2 mil negócios do ramo de tradução e interpretação da Linguagem Brasileira de Sinais formalizados no país (Cadastro Nacional de Pessoa Jurídica (CNPJ)). Libras ainda se apresenta restrita à comunidade surda. De acordo com um estudo feito pela Universidade Federal de Santa Catarina, a demanda por intérpretes de libras é maior que o número de profissionais formados. Não se tem um número exato de  pessoas que sabem linguagem de sinais no Brasil, principalmente de pessoas ouvintes, mas no mundo, existem mais de 300 tipos de linguagem de sinais e 72 milhões de pessoas surdas ou com algum grau de surdez são fluentes.
+The Brazilian Sign Language (Libras) education market is still a niche that is not widely explored. In Brazil, there are only about 2,000 businesses in the field of Brazilian Sign Language translation and interpretation formalized in the country (Cadastro Nacional de Pessoa Jurídica (CNPJ)). Libras is still largely restricted to the deaf community. According to a study by the Federal University of Santa Catarina, the demand for Libras interpreters is greater than the number of trained professionals. There is no exact number of people who know sign language in Brazil, especially hearing people, but worldwide, there are more than 300 types of sign languages and 72 million deaf or hard-of-hearing people are fluent.
 
-Antes de analisar o público alvo, foi observado que é mais importante entender a raiz do problema que impacta o mercado. Entendemos que a escassez de pessoas surdas no mercado de trabalho não é um problema apenas no mercado, é algo que está presente antes mesmo da porta de entrada, ou seja, desde o mundo acadêmico, que possui grande influência nas oportunidades. O desafio começa pela educação. A falta de acessibilidade nas escolas dificulta a formação de pessoas com deficiência auditiva. Resultado: apenas 7% têm ensino superior completo, 15% frequentaram até o ensino médio, 46% até o fundamental e 32% não possuem grau de instrução (Agência do Brasil). Para compreender mais o contexto, foi aberto um formulário para pessoas de diversas regiões do Brasil. Atualmente, obteve-se 45 respostas a respeito da visão e experiência de cada um sobre oportunidades e ensino de libras, pois entende-se que isso é o principal passo de inclusão de pessoas surdas, visto que a comunicação é a base para a participação ativa na sociedade e muitas vezes pode ser um fator limitante.
+Before analyzing the target audience, it was observed that it is more important to understand the root of the problem that impacts the market. We understand that the scarcity of deaf people in the job market is not just a market problem; it is something that is present even before the entry door, that is, from the academic world, which has a great influence on opportunities. The challenge begins with education. The lack of accessibility in schools hinders the education of people with hearing disabilities. As a result, only 7% have completed higher education, 15% attended up to high school, 46% up to elementary school, and 32% have no educational level (Agência do Brasil). To better understand the context, a form was opened for people from various regions of Brazil. Currently, 45 responses have been obtained regarding each person's views and experiences on Libras opportunities and education, as it is understood that this is the main step for the inclusion of deaf people, as communication is the basis for active participation in society and can often be a limiting factor.
 
-O público alvo são pessoas/colaboradores não surdos que não possuem capacitação em libras, o objetivo é impactar empresas para que seu negócio seja impulsionado com tal iniciativa e consequentemente, promovam maior inclusão em seus ambientes.
+The target audience consists of non-deaf individuals/employees who lack training in Libras. The goal is to impact companies so that their business is boosted by such an initiative and consequently promote greater inclusion in their environments.
 
-A maior parte do público da pesquisa foram pessoas não surdas, foi coletado informações como nível de conhecimento, interesse, importância dentro e fora do ambiente empresarial/universidade e também desafios ao aprender libras.  A pesquisa abrange pessoas do sul, sudeste, centro-oeste, norte e nordeste, tendo estudantes de diferentes universidades e brasileiros que se encontram fora do Brasil.
+Most of the survey audience were non-deaf individuals. Information was collected on their level of knowledge, interest, importance inside and outside the business/university environment, and challenges in learning Libras. The survey covers people from the South, Southeast, Midwest, North, and Northeast regions, including students from different universities and Brazilians living abroad.
 
 ![](../assets/Research/Region.png)
 
 
-Das 45 pessoas, 31 responderam que sua instituição de ensino oferece obrigatoriamente ou de forma optativa o curso de libras. 
+Out of the 45 people, 31 responded that their educational institution offers a Libras course either as a mandatory or optional subject.
 
 ![](../assets/Research/LibrasCoursesUniverisity.png)
 
 
-Ao ter contato direto com pessoas surdas, como em um contexto de reunião, 27 marcaram que optariam por buscar treinamento prévio e utilizar tecnologias ao seu favor, 10 buscariam apenas treinamento, enquanto 5 utilizariam tecnologias para facilitar a comunicação.
+When having direct contact with deaf people, such as in a meeting context, 27 respondents indicated that they would seek prior training and use technology to their advantage, 10 would seek only training, while 5 would use technology to facilitate communication.
 
 ![](../assets/Research/methodsCallWithLeafPeople.png)
 
 
-Sobre os principais desafios que apresentam ao aprender libras, constata-se a falta de interesse e motivação, visto que libras ainda não possui grande disseminação desde o ensino básico e a tendência é de não perceber a necessidade no cotidiano quando não se tem uma pessoa próxima que é surda. Além da baixa difusão, ao analisar as respostas foi encontrado algo em comum, a dificuldade na memorização, como aprender e aplicar os sinais corretamente, incluindo a validação destes, tempo, prática e escassez de conteúdos para a evolução do aprendizado.
+Regarding the main challenges faced when learning Libras, it is noted that there is a lack of interest and motivation, as Libras is not widely disseminated from basic education, and there is a tendency not to perceive the need in daily life when there is no close person who is deaf. In addition to the low dissemination, when analyzing the responses, a common issue was found: the difficulty in memorization, such as learning and applying the signs correctly, including their validation, time, practice, and scarcity of content for learning progression.
 
-Já a respeito do estilo de aprendizagem o qual acham mais interessante para aprender, 20 responderam que seria por meio de prática imersiva com a comunidade surda, 12 tem preferência por cursos com modalidade híbrida, 11 optam por aulas totalmente presenciais e os demais por aulas online e autoaprendizagem com material didáticos.
-
-![](../assets/Research/modelOfLearning.png)
-
-Abaixo há mais informações:
-
-**Fator idade**
-A amostra é composta majoritariamente por jovens adultos, sendo a faixa etária mais representativa a de 19 a 21 anos. O maior número de respostas veio de pessoas com 19 anos (24,4%), seguidas por 21 anos (17,8%) e 20 anos (11,1%).
+As for the preferred learning style, 20 respondents indicated that immersive practice with the deaf community would be the most interesting way to learn, 12 preferred hybrid courses, 11 opted for fully in-person classes, and the rest chose online classes and self-learning with didactic materials.
 
 ![](../assets/Research/modelOfLearning.png)
 
+Below is more information:
 
-**Nível de conhecimento**
-Percebe-se que todos que disseram possuir conhecimento em libras, possuem nível básico. 13 pessoas responderam ter esse nível de conhecimento em libras.
+**Age Factor**
+The sample is predominantly composed of young adults, with the most representative age group being 19 to 21 years old. The highest number of responses came from people aged 19 (24.4%), followed by 21 years old (17.8%) and 20 years old (11.1%).
+
+![](../assets/Research/modelOfLearning.png)
+
+**Knowledge Level**
+It is noted that all respondents who claimed to have knowledge of Libras possess a basic level. 13 people responded that they have this level of knowledge in Libras.
 
 ![](../assets/Research/KnowledgeLevel.png)
 
-
-**Porcentagem de pessoas que afirmam ter ou conhecer pessoa surda em seu cotidiano**
-No total de 45 pessoas, 3 afirmaram ter pessoas próximas que são surdas. Pode-se concluir que 1 em cada 15 pessoas afirma ter ou conhecer alguém surdo. 
+**Percentage of people who claim to have or know a deaf person in their daily life**
+Out of the 45 people, 3 stated that they have close people who are deaf. It can be concluded that 1 in every 15 people claims to have or know someone who is deaf. 
 
 ![](../assets/Research/leafpeople.png)
-
-
-**Impacto do conhecimento em Libras nas oportunidades acadêmicas e profissionais**
-Quando questionados sobre a relevância da Libras para ampliar oportunidades acadêmicas e profissionais, 26,7% dos respondentes consideraram o impacto significativo, enquanto 24,4% afirmaram que teria pouco impacto. A maioria (40%) acredita que o impacto seria moderado, e 8,9% consideram que não faria diferença. 
+**Impact of Libras Knowledge on Academic and Professional Opportunities**
+When asked about the relevance of Libras in expanding academic and professional opportunities, 26.7% of respondents considered the impact significant, while 24.4% stated it would have little impact. The majority (40%) believe the impact would be moderate, and 8.9% consider it would make no difference.
 
 ![](../assets/Research/LibrasOportunities.png)
 
 
-**Recursos para atendimento de qualidade a uma pessoa surda**
-A maioria dos respondentes (75,6%) indicou que disponibilizar material impresso e oferecer um intérprete são os recursos mais adequados para um atendimento de qualidade a uma pessoa surda. Outros 17,8% acreditam que manter o atendimento padrão sem adaptações já seria suficiente, enquanto 6,7% acham que utilizar somente a escrita poderia ser um recurso viável. Isso reforça a necessidade de tornar o atendimento mais acessível por meio de estratégias inclusivas.
+**Resources for Quality Service to a Deaf Person**
+The majority of respondents (75.6%) indicated that providing printed material and offering an interpreter are the most suitable resources for quality service to a deaf person. Another 17.8% believe that maintaining standard service without adaptations would be sufficient, while 6.7% think that using only writing could be a viable resource. This reinforces the need to make services more accessible through inclusive strategies.
 
 ![](../assets/Research/LeafAttendance.png)
 
-
-**Boas práticas para integrar colaboradores surdos em uma equipe**
-De forma unânime, 100% dos respondentes concordaram que a melhor prática para integrar colaboradores surdos em uma equipe é oferecer capacitação em Libras para todos os funcionários. Nenhum participante considerou aceitável deixar o colaborador surdo se adaptar sozinho ou ignorar a comunicação inclusiva. Esse dado demonstra uma compreensão coletiva da importância da acessibilidade no ambiente de trabalho.
+**Best Practices for Integrating Deaf Employees into a Team**
+Unanimously, 100% of respondents agreed that the best practice for integrating deaf employees into a team is to offer Libras training to all employees. No participant considered it acceptable to let the deaf employee adapt alone or to ignore inclusive communication. This data demonstrates a collective understanding of the importance of accessibility in the workplace.
 
 ![](../assets/Research/PracticeCollabWithLeafPeople.png)
 
-Vale salientar que esta pesquisa tem por planejamento de se manter ativa para que possa ser coletado mais dados. Posteriormente, para embasar ainda mais a pesquisa do público alvo, será efetuado entrevistas com colaboradores de empresas e pessoas que trabalham ou fazem parte da comunidade surda.
+It is worth noting that this research is planned to remain active to collect more data. Subsequently, to further support the target audience research, interviews will be conducted with company employees and people who work with or are part of the deaf community.
 
 
 

@@ -2,70 +2,68 @@
 title: Ideaçao e Market share
 sidebar_position: 1
 ---
+# Project Plan - Entrepreneurship
 
-# Plano de Projeto - Empreendedorismo
+## 2. Executive Summary
 
-## 2. Resumo executivo
+The project proposes the development of a platform for teaching Libras (Brazilian Sign Language), using generative artificial intelligence to transform texts or audios into interactive sequences of signs and computer vision for gesture recognition. The user learns by reproducing the signs, receiving real-time feedback and scoring based on their accuracy.
 
-O projeto propõe o desenvolvimento de uma plataforma  para o ensino de Libras (Língua Brasileira de Sinais), utilizando inteligência artificial generativa para transformar textos ou áudios em sequências interativas de sinais e visão computacional para reconhecimento de gestos. O usuário aprende reproduzindo os sinais, recebendo feedback em tempo real e pontuação de acordo com sua precisão. 
+## 3. Problem Statement
 
-## 3. Problemática
+The inclusion of deaf people in the job market is not only a social issue but also a strategic failure of companies, creating a gap of opportunities for both professionals and company revenue.
+According to the 2022 Census by IBGE, almost 19 million people have some type of disability, representing 8.9% of the Brazilian population. However, only 29.2% of these people are employed, while 66.4% of people without disabilities have jobs. This means that 12 million Brazilians with disabilities are unemployed (HandTalk, 2022).
+Between 2010 and 2020, the number of PWDs with formal employment in the state of São Paulo grew by 54.6%, from 96.2 thousand to 148.8 thousand. Despite the progress, the market is still not prepared to include this workforce efficiently (FAPESP, 2024).
+Exclusion also has financial impacts on companies. A study by Fundação Getúlio Vargas (FGV) demonstrated that the inclusion of PWDs can increase company productivity by up to 28%, improving innovation, talent retention, and team performance (VLibras, 2023).
+Moreover, the consumer market for people with disabilities moves around R$ 1.3 trillion per year in Brazil. Companies that do not invest in accessibility miss opportunities to attract and retain this audience (VLibras, 2024).
+While some companies ignore accessibility, others have already realized its strategic potential. Sodexo, for example, increased its global revenue by 11.6% in 2023 and achieved a record client retention rate of 95.2%, driven by inclusion policies (InfraFM, 2024).
+Given this scenario, the Libras Teaching Platform with AI project emerges as a strategic solution to help companies train employees, eliminate internal communication barriers, and capture an untapped market that proves to be a blue ocean, promoting a competitive advantage.
 
-A inclusão de pessoas surdas no mercado de trabalho não é apenas uma questão social, mas também uma falha estratégica das empresas, gerando um gap de oportunidades tanto para profissionais quanto para a receita de empresas.
-De acordo com o Censo 2022 do IBGE, quase 19 milhões de pessoas possuem algum tipo de deficiência, representando 8,9% da população brasileira. No entanto, apenas 29,2% dessas pessoas estão empregadas, enquanto 66,4% das pessoas sem deficiência possuem ocupação. Isso significa que 12 milhões de brasileiros com deficiência estão sem emprego (HandTalk, 2022).
-Entre 2010 e 2020, o número de PCDs com vínculo formal de emprego no estado de São Paulo cresceu 54,6%, indo de 96,2 mil para 148,8 mil. Apesar do avanço, o mercado ainda não está preparado para incluir essa força de trabalho de forma eficiente (FAPESP, 2024).
-A exclusão também gera impactos financeiros para as empresas. Um estudo da Fundação Getúlio Vargas (FGV) demonstrou que a inclusão de PCDs pode aumentar a produtividade das empresas em até 28%, melhorando a inovação, a retenção de talentos e o desempenho das equipes (VLibras, 2023).
-Além disso, o mercado consumidor das pessoas com deficiência movimenta cerca de R$ 1,3 trilhão por ano no Brasil. Empresas que não investem em acessibilidade perdem oportunidades de conquistar e fidelizar esse público (VLibras, 2024).
- Enquanto algumas empresas ignoram a acessibilidade, outras já perceberam seu potencial estratégico. A Sodexo, por exemplo, aumentou sua receita global em 11,6% em 2023 e atingiu uma retenção recorde de clientes de 95,2%, impulsionada por políticas de inclusão (InfraFM, 2024).
-Diante desse cenário, o projeto Plataforma de Ensino de Libras com IA surge como uma solução estratégica para ajudar empresas a treinar funcionários, eliminar barreiras de comunicação interna e capturar um mercado inexplorado que demonstra ser um oceano azul, promovendo um diferencial competitivo.
+## 4. Business Description
 
-## 4. Descrição do empreendimento
+The Libras Teaching Platform with AI is a technology and accessibility startup that develops an innovative solution for learning and translating Brazilian Sign Language (Libras) in corporate environments. Our proposal combines Generative AI and Computer Vision to offer an interactive and personalized experience, allowing companies to train their employees in Libras, eliminate communication barriers with deaf clients and collaborators, and boost their revenue.
+The solution caters to the corporate sector (B2B), offering internal training, automated translation for customer service, and accessibility resources, enabling companies to comply with inclusion regulations and stand out in the market.
+Our business model is based on SaaS (Software as a Service) subscription, ensuring continuous access to the platform without the need for proprietary infrastructure. We also offer customized plans, tailored to the needs of each organization, from internal training to the implementation of real-time automatic translation for customer service.
+The startup differentiates itself from traditional Libras teaching methods by automating learning and integrating sign recognition and dynamic content generation tools, ensuring scalable, accessible, and efficient teaching for companies in various sectors.
+In addition to innovating in inclusion, the company seeks to make a positive impact and revolutionize the market with a new proposal, expanding opportunities for people with hearing disabilities and promoting a more accessible and equitable environment.
 
-A Plataforma de Ensino de Libras com IA é uma startup de tecnologia e acessibilidade que desenvolve uma solução inovadora para o aprendizado e tradução da Língua Brasileira de Sinais (Libras) em ambientes corporativos. Nossa proposta combina IA Generativa e Visão Computacional para oferecer uma experiência interativa e personalizada, permitindo que empresas capacitem seus funcionários em Libras, eliminem barreiras de comunicação com clientes e colaboradores surdos e alavanquem sua receita.
-A solução atende ao setor corporativo (B2B), oferecendo treinamentos internos, tradução automatizada para atendimento ao cliente e recursos de acessibilidade, permitindo que empresas cumpram regulamentações de inclusão e se destaquem no mercado.
-Nosso modelo de negócio é baseado em assinatura SaaS (Software as a Service), garantindo acesso contínuo à plataforma sem necessidade de infraestrutura própria. Também oferecemos planos personalizados, adaptados às necessidades de cada organização, desde treinamentos internos até a implementação de tradução automática em tempo real para atendimento ao público.
-A startup se diferencia dos métodos tradicionais de ensino de Libras ao automatizar o aprendizado e integrar ferramentas de reconhecimento de sinais e geração de conteúdos dinâmicos, garantindo um ensino escalável, acessível e eficiente para empresas de diversos setores.
-Além de inovar na inclusão, a empresa busca causar um impacto positivo e revolucionar o mercado com uma nova proposta, ampliando oportunidades para pessoas com deficiência auditiva e promovendo um ambiente mais acessível e equitativo.
+## 5. Business Objectives
 
-## 5. Objetivos do negócio
+Our goal is to make communication in Libras accessible to companies (B2B) and their employees, promoting a more inclusive and efficient corporate environment. To achieve this, the business is structured around three main pillars:
 
-Nosso objetivo é tornar a comunicação em Libras acessível para empresas (B2B) e seus colaboradores, promovendo um ambiente corporativo mais inclusivo e eficiente. Para isso, o negócio se estrutura em três pilares principais:
+Corporate Training and Inclusion
 
-Capacitação Corporativa e Inclusão
+- Offer a scalable solution for teaching Libras, using AI to personalize the learning experience.
+- Reduce communication barriers within companies, allowing hearing and deaf teams to work together seamlessly.
+- Support the building of an inclusive culture, making accessibility a competitive advantage within organizations.
 
-- Oferecer uma solução escalável para o ensino de Libras, utilizando IA para personalizar a experiência de aprendizado.
-- Reduzir barreiras de comunicação dentro das empresas, permitindo que equipes ouvintes e surdas trabalhem de forma integrada.
-- Apoiar a construção de uma cultura inclusiva, tornando a acessibilidade um diferencial competitivo dentro das organizações.
+B2B Market Expansion and Strategic Partnerships
 
-Expansão do Mercado B2B e Parcerias Estratégicas
+- Create partnerships with educational institutions and NGOs, allowing more people to access Libras teaching content.
+- Expand the platform's impact to strategic sectors such as technology, retail, healthcare, education, and financial services, ensuring that companies from different segments can adopt the solution.
 
-- Criar parcerias com instituições educacionais e ONGs, permitindo que mais pessoas tenham acesso a conteúdos de ensino de Libras.
-- Expandir o impacto da plataforma para setores estratégicos, como tecnologia, varejo, saúde, educação e serviços financeiros, garantindo que empresas de diferentes segmentos possam adotar a solução.
+Revenue Growth for Partner Companies
 
-Aumento de Receita para Empresas Parceiras
+- Turn accessibility into a growth driver for companies, demonstrating that inclusion is not just a legal requirement but a strategic differentiator that can generate revenue.
+- Provide an automated translation system for companies that work with customer service, allowing businesses to expand their consumer base by offering accessible communication for deaf people.
+- Create metrics and impact reports, enabling companies to monitor the progress of learning and demonstrate their effectiveness in inclusion and accessibility.
+- Position the startup as a market reference, offering an innovative and technological approach to teaching Libras, different from traditional methods, making accessibility more practical, scalable, and interactive.
 
-- Transformar acessibilidade em um motor de crescimento para empresas, demonstrando que inclusão não é apenas um requisito legal, mas um diferencial estratégico que pode gerar receita.
-- Fornecer um sistema de tradução automatizado para empresas que trabalham com atendimento ao cliente, permitindo que negócios ampliem sua base de consumidores ao oferecer uma comunicação acessível para pessoas surdas.
-- Criar métricas e relatórios de impacto, permitindo que empresas monitorem a evolução do aprendizado e demonstrem sua efetividade em inclusão e acessibilidade.
-- Posicionar a startup como referência no mercado, oferecendo uma abordagem inovadora e tecnológica para o ensino de Libras, diferente dos métodos tradicionais, tornando a acessibilidade mais prática, escalável e interativa.
+## 6. Work Schedule
 
-## 6. Cronograma de Trabalho
+**First Quarter**
 
-**Primeiro Trimestre (First Quarter)**
+Sprint 1 (02/17/2025 - 02/28/2025)
+- Task 1: Analyze market possibilities
 
-Sprint 1 (17/02/2025 - 28/02/2025)
-- Tarefa 1: Analisarmos possibilidades de mercado
+Sprint 2 (03/03/2025 - 03/14/2025)
+- Task 1: Identify potential agents who can assist us
+- Task 2: Acceptance overview
 
-Sprint 2 (03/03/2025 - 14/03/2025)
-- Tarefa 1: Potenciais agentes que podem nos auxiliar
-- Tarefa 2: Panorama de aceitação
+Sprint 3 (03/17/2025 - 03/28/2025)
+- Task 1: Interview people with hearing disabilities
 
-Sprint 3 (17/03/2025 - 28/03/2025)
-- Tarefa 1: Entrevistar pessoas com deficiência auditiva
+Sprint 4 (03/31/2025 - 04/11/2025)
+- Task 1: Contact companies
 
-Sprint 4 (31/03/2025 - 11/04/2025)
-- Tarefa 1: Entrar em contato com empresas
-
-Sprint 5 (14/04/2025 - 25/04/2025)
-- Tarefa 1: Projeção de arquitetura da solução
-
+Sprint 5 (04/14/2025 - 04/25/2025)
+- Task 1: Project solution architecture
