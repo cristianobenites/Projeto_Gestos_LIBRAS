@@ -3,7 +3,7 @@ import cv2
 import os
 
 # Path to the model
-modelPath = "../best.pt"
+modelPath = "../weights/v1/best.pt"
 modelAbsolutePath = os.path.abspath(modelPath)
 
 model = YOLO(modelAbsolutePath)

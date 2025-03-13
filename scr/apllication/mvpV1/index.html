@@ -60,10 +60,7 @@
 
       if (mensagem) {
         // Exibe a mensagem no chat
-        chat.innerHTML += `<p><strong>Você:</strong> ${mensagem}</p>`;
-
-        // Traduz a mensagem para Libras
-        vlibrasWidget.translate(mensagem);
+        chat.innerHTML += `<p>${mensagem}</p>`;
 
         // Limpa o campo de input
         input.value = '';
@@ -73,6 +70,9 @@
 
         // Rola para a última mensagem
         scrollToBottom();
+
+        // Traduz o conteúdo do chat para Libras
+        vlibrasWidget.translate(chat.innerHTML);
       } else {
         alert('Por favor, digite uma mensagem.');
       }
@@ -89,7 +89,7 @@
 
       const resposta = respostas[mensagem.toLowerCase()] || "Desculpe, não entendi.";
       chat.innerHTML += `<p><strong>Bot:</strong> ${resposta}</p>`;
-      vlibrasWidget.translate(resposta); // Traduz a resposta do bot
+      console.log('Traduzindo resposta do bot:', resposta);
     }
 
     // Função para rolar para o final do chat
