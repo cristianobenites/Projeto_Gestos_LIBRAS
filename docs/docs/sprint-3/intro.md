@@ -24,6 +24,6 @@ Em resumo, o desenvolvimento do modelo de visão computacional para reconhecimen
 ### Vídeo Demonstrativo
 Para visualizar o funcionamento do modelo de visão computacional, assista ao vídeo demonstrativo abaixo:
 
-<iframe src="https://drive.google.com/file/d/17FIgkIFNb61fCPohD7LRCIwE3nFGif-b/view?usp=sharing" width="640" height="480"></iframe>
+<iframe src="https://github.com/021Antonio/ComputerVisionForLibras/raw/refs/heads/main/docs/docs/assets/primeiroTesteDoModelo.mp4" width="640" height="480"></iframe>
 
 
