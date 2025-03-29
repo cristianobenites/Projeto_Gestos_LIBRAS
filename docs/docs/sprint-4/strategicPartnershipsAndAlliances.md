@@ -180,25 +180,25 @@ Next steps include structuring **strategic partnerships**, advancing technical d
 
 Technology only holds real value when it serves people. Here, it will amplify voices, bridge realities, and ensure everyone has a space to **communicate, grow, and belong**.
 
-Copy
+
 # References
 
-- **IBGE (2022)**. [People with Disabilities and Social Inequalities in Brazil](https://www.ibge.gov.br/en/statistics/social/population/34991-pessoas-com-deficiencia-e-as-desigualdades-sociais-no-brasil-2.html)  
-- **Brazilian Inclusion Law (LBI - Law No. 13,146/2015)**.[LBI - Law No. 13,146/2015](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13146.htm)
+- **IBGE (2022)**. [People with Disabilities and Social Inequalities in Brazil](https://www.ibge.gov.br/en/statistics/social/population/34991-pessoas-com-deficiencia-e-as-desigualdades-sociais-no-brasil-2.html)  23/03/2025
+- **Brazilian Inclusion Law (LBI - Law No. 13,146/2015)**.[LBI - Law No. 13,146/2015](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13146.htm)23/03/2025
 
-- **UN (2020)**. [Convention on the Rights of Persons with Disabilities](https://www.ohchr.org/en/instruments-mechanisms/instruments/convention-rights-persons-disabilities)  
+- **UN (2020)**. [Convention on the Rights of Persons with Disabilities](https://www.ohchr.org/en/instruments-mechanisms/instruments/convention-rights-persons-disabilities)  23/03/2025
 
-- **McKinsey & Company (2020)**. [Diversity Wins: How Inclusion Matters](https://www.mckinsey.com)  
-- **World Economic Forum (2021)**. [Global Gender Gap Report](https://www.weforum.org/publications/global-gender-gap-report-2023/)  
+- **McKinsey & Company (2020)**. [Diversity Wins: How Inclusion Matters](https://www.mckinsey.com) 26/03/2025 
+- **World Economic Forum (2021)**. [Global Gender Gap Report](https://www.weforum.org/publications/global-gender-gap-report-2023/) 26/03/2025
 
-- **Sá, N. R. L. (2019)**. *Education for the Deaf: Libras and Assistive Technologies*. CRV Publisher.  
-- **Google AI (2021)**. [Machine Learning for Sign Language Recognition](https://blog.google/outreach-initiatives/accessibility/ml-making-sign-language-more-accessible/)  
+- **Sá, N. R. L. (2019)**. *Education for the Deaf: Libras and Assistive Technologies*. CRV Publisher.  27/03/2025
+- **Google AI (2021)**. [Machine Learning for Sign Language Recognition](https://blog.google/outreach-initiatives/accessibility/ml-making-sign-language-more-accessible/)  27/03/2025
 
 - **Feneis (2023)**. *Census of the Deaf Community in Brazil*.  
   Available at: [https://www.feneis.org.br](https://www.feneis.org.br)  
-- **Microsoft AI for Accessibility (2022)**. [Annual Report](https://www.microsoft.com/en-us/accessibility/innovation)  
+- **Microsoft AI for Accessibility (2022)**. [Annual Report](https://www.microsoft.com/en-us/accessibility/innovation)  28/03/2025
 
 - **GRI Standards (2023)**. *Global Reporting Initiative*.  
-[https://www.globalreporting.org](https://www.globalreporting.org)  
+[https://www.globalreporting.org](https://www.globalreporting.org)  28/03/2025
 
-- **B3**. [Corporate Sustainability Index (ISE)](https://www.b3.com.br/data/files/7C/61/AA/A2/642915107623A41592D828A8/ISE-Metodologia-en-us.pdf)  23/03/2025
+- **B3**. [Corporate Sustainability Index (ISE)](https://www.b3.com.br/data/files/7C/61/AA/A2/642915107623A41592D828A8/ISE-Metodologia-en-us.pdf)  28/03/2025
