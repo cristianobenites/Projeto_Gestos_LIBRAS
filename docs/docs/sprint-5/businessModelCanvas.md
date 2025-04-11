@@ -21,6 +21,8 @@ The purpose of this business model is to enable organizations to train their tea
 
 ## Business Model Canvas Breakdown
 
+![](../assets/the-business-model-canvas%202.png)
+
 ### 1. **Value Propositions**  
 > _What value do we deliver to the customer? Which customer problems are we helping to solve?_
 

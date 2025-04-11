@@ -19,9 +19,8 @@ Sprint 2 (17/02/2025 - 28/02/2025)
 - Task 7: Statistical research of existing initiatives (forms)
 
 Sprint 3 (03/03/2025 - 14/03/2025)
-- Task 1: Potential agents who can assist us
-- Task 2: Acceptance Overview
-- Task 3: POC
+- Task 1: Acceptance Overview
+- Task 2: POC
 
 Sprint 4 (17/03/2025 - 28/03/2025)
 - Task 1: Interview people with hearing disabilities
@@ -29,6 +28,4 @@ Sprint 4 (17/03/2025 - 28/03/2025)
 
 Sprint 5 (31/03/2025 - 11/04/2025)
 - Task 1: Contact companies
-- Task 2: Market entry strategy
-- Task 3: Solution architecture projection
-- Task 4: Regulatory analysis and government incentives
+- Task 2: Solution architecture projection
