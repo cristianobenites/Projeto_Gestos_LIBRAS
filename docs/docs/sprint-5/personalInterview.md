@@ -2,6 +2,7 @@
 title: Personal Interview
 sidebar_position: 3
 ---
+
 # 1. Introduction
 
 This report presents the results of three interviews with individuals who studied Brazilian Sign Language (Libras) in different contexts. The objective is to identify the challenges faced in learning Libras, map common experiences among the participants, and gather suggestions to improve the teaching process, focusing on gesture validation, interactive methodologies, and the use of technology.
