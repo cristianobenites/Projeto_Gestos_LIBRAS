@@ -45,19 +45,17 @@ Two companies with distinct profiles were interviewed. The first, a financial in
 | **Infrastructure for fully deaf** | Not yet prepared                     | Does not directly serve the deaf community |
 | **Use of assistive technology** | Still under development               | Already uses AI and Libras plugin (Handtalk) |
 | **Openness to inclusion**    | High, but with technical and infrastructure limitations | High, with a strategic vision for accessibility |
+# 5. Key Insights
 
-# 5. Principais Insights
+- Both companies demonstrate openness to inclusion and Libras training, albeit at different stages.
 
-- Ambas as empresas demonstram abertura para inclusão e treinamento em Libras, ainda que em estágios diferentes.
+- The First Company is more focused on hiring people with disabilities but lacks the infrastructure for the full inclusion of deaf individuals.
 
-- A Primeira Empresa está mais voltada à contratação de PCDs, mas carece de estrutura para inclusão plena de pessoas surdas.
+- The Second Company has already implemented accessibility with Handtalk, focusing on content translation for deaf individuals rather than training hearing employees.
 
-- A Segunda Empresa já implementa acessibilidade com Handtalk, mas voltada a tradução de conteúdos para surdos, não à capacitação de ouvintes.
+- There is latent potential to implement Libras training programs for hearing employees, which would enhance both inclusion and internal communication.
 
-- Existe um potencial latente de implementar programas de treinamento em Libras para colaboradores ouvintes, o que favorece tanto a inclusão como a comunicação interna.
+# 6. Conclusion
+The interviews with the companies reveal a growing interest in accessibility and inclusion, but teaching Libras to hearing individuals remains a gap. The First Company seeks to expand its inclusion capacity and acknowledges the need for structural improvements. Meanwhile, the Second Company, although not directly serving deaf individuals, is open to training hearing employees in Libras and already uses technological accessibility tools.
 
-
-# 6. Conclusão
-As entrevistas com as empresas revelam que há interesse crescente em acessibilidade e inclusão, mas que o ensino de Libras para o público ouvinte ainda é uma lacuna. A Primeira Empresa busca expandir sua capacidade de inclusão e reconhece a necessidade de melhorias estruturais. Já a Segunda Empresa, embora não atenda diretamente pessoas surdas, mostra-se favorável à capacitação de colaboradores ouvintes em Libras e já utiliza ferramentas de acessibilidade tecnológica.
-
-Esse cenário abre um leque de oportunidades claras para o desenvolvimento de soluções educacionais que aliem Libras, tecnologia e ambiente corporativo, sendo possível obter uma visão estratégica de ataque e visão sobre as principais limitações das empresas e sua receptividade.
+This scenario presents clear opportunities for the development of educational solutions that combine Libras, technology, and the corporate environment, enabling a strategic approach to addressing companies' main limitations and their receptiveness.
