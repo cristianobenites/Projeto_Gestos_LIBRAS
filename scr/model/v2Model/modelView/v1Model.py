@@ -8,8 +8,8 @@ import matplotlib.pyplot as plt
 from collections import deque
 
 # Carregar modelo e label encoder
-model = tf.keras.models.load_model("./trainningSet/modelo_libras_lstm.h5")
-le = joblib.load("./trainningSet/label_encoder_libras.pkl")
+model = tf.keras.models.load_model("./weights/modelo_libras_lstm.h5")
+le = joblib.load("./weights/label_encoder_libras.pkl")
 
 # MediaPipe Hands
 mp_hands = mp.solutions.hands
