@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 from collections import deque
 
 # Carregar modelo e label encoder
-model = tf.keras.models.load_model("./weights/modelo_libras_lstm.h5")
+model = tf.keras.models.load_model("./weights/modelo_libras_cnn.h5")
 le = joblib.load("./weights/label_encoder_libras.pkl")
 
 # MediaPipe Hands e Drawing
@@ -38,7 +38,7 @@ def extract_keypoints_and_draw(frame):
     return keypoints, frame
 
 # Captura da webcam
-cap = cv2.VideoCapture(1)
+cap = cv2.VideoCapture(0)
 
 sequence = deque(maxlen=15)
 predictions = []
