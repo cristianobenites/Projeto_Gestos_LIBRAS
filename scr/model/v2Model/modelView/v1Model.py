@@ -26,10 +26,8 @@ def extract_keypoints_and_draw(frame):
     keypoints = None
     if result.multi_hand_landmarks:
         for hand_landmarks in result.multi_hand_landmarks:
-            # Desenhar landmarks na imagem (pose estimation visual)
             mp_drawing.draw_landmarks(frame, hand_landmarks, mp_hands.HAND_CONNECTIONS)
 
-            # Extrair keypoints para o modelo
             keypoints = []
             for lm in hand_landmarks.landmark:
                 keypoints.extend([lm.x, lm.y, lm.z])
@@ -55,13 +53,13 @@ while cap.isOpened():
         sequence.append(keypoints)
 
         if len(sequence) == 15:
-            input_seq = np.expand_dims(sequence, axis=0)
-            pred = model.predict(input_seq, verbose=0)
+            # ✅ Pegando apenas o último frame da sequência (para compatibilidade com Dense input)
+            last_frame = np.expand_dims(sequence[-1], axis=0)
+            pred = model.predict(last_frame, verbose=0)
             pred_class = np.argmax(pred)
             pred_label = le.inverse_transform([pred_class])[0]
             predictions.append(pred_label)
 
-            # Exibe a predição na imagem
             cv2.putText(annotated_frame, f"Letra: {pred_label}", (10, 50),
                         cv2.FONT_HERSHEY_SIMPLEX, 1.5, (0, 255, 0), 3)
 
