@@ -87,7 +87,7 @@ Com o modelo treinado, foi possível utilizá-lo diretamente em tempo real na we
 
 ## Considerações
 
-Apesar dos bons resultados, foi notado que gestos muito semelhantes ainda geram confusão, o que reforça a limitação atual do dataset utilizado. A precisão poderia ser ainda maior se houvesse maior diversidade nos dados de entrada, principalmente quanto a ângulos, iluminação e diferentes usuários.
+Apesar dos bons resultados, foi notado que gestos muito semelhantes ainda geram confusão, o que reforça a limitação atual do dataset utilizado, além de gestos que precisam de movimentos como as letras J, X e Z. A precisão poderia ser ainda maior se houvesse maior diversidade nos dados de entrada, principalmente quanto a ângulos, iluminação e diferentes usuários.
 
 O próximo passo será justamente coletar um dataset próprio, com foco na variedade real dos sinais e usuários, o que permitirá treinar modelos mais profundos (como CNNs 3D ou Transformers com embeddings temporais) com maior eficácia e generalização.
 
