@@ -36,7 +36,7 @@ def extract_keypoints_and_draw(frame):
     return keypoints, frame
 
 # Captura da webcam
-cap = cv2.VideoCapture(0)
+cap = cv2.VideoCapture(1)
 
 sequence = deque(maxlen=15)
 predictions = []
