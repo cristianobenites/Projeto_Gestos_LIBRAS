@@ -42,6 +42,6 @@ This marks the beginning of deployment-readiness for the Libras recognition syst
 
 | Component                  | Status            | Notes                                                                 |
 |---------------------------|-------------------|-----------------------------------------------------------------------|
-| Data Augmentation         | ❌ Not feasible    | Too heavy for current CPU; deferred to next sprint using new infra   |
-| AWS Integration           | ✅ Completed       | Kotlin + Spring Boot API functional with AWS S3                      |
-| Model Training (V3)       | ⚠️ In progress     | Dependent on improved dataset and processing pipeline                |
+| Data Augmentation         | Not feasible    | Too heavy for current CPU; deferred to next sprint using new infra   |
+| AWS Integration           | Completed       | Kotlin + Spring Boot API functional with AWS S3                      |
+| Model Training (V3)       | In progress     | Dependent on improved dataset and processing pipeline                |
