@@ -1,14 +1,7 @@
-{
-    "position": 5,
-    "label": "Sprint 5",
-    "collapsible": true,
-    "collapsed": false,
-    "className": "red",
-    "link": {
-      "type": "generated-index",
-      "title": "Overview Sprint 5"
-    }
-  }
+---
+title: Computer Vision Model V5
+sidebar_position: 2
+---
 
 ## Data Augmentation: Experimentation and Limitations
 

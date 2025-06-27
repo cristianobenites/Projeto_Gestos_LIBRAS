@@ -1,5 +1,5 @@
 ---
-title: Computer Vision Model V3
+title: Computer Vision Model V4
 sidebar_position: 2
 ---
 
