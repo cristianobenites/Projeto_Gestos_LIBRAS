@@ -1,3 +1,8 @@
+---
+title: Application Workflow
+sidebar_position: 2
+---
+
 # Application Workflow
 
 ## 1. Functional and Non-Functional Requirements
