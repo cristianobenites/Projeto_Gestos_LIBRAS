@@ -1,154 +1,215 @@
 <!doctype html>
 <html lang="pt-br">
 <head>
-  <meta charset="utf-8">
+  <meta charset="utf-8" />
   <title>Libras — Detecção em Tempo Real</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <style>
-    :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; }
-    body { margin: 16px; background:#f7f7f7; }
-    .card { max-width: 980px; margin: 0 auto; padding: 16px; border: 1px solid #e5e7eb; border-radius: 14px; background:white; box-shadow: 0 4px 24px rgba(0,0,0,.06); }
-    h1 { margin: 0 0 12px 0; font-size: 22px; }
-    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; margin-top: 8px; }
-    label { font-size: 13px; color: #333; display: block; margin-bottom: 6px; }
-    input, select { padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 10px; min-width: 80px; background:#fff; }
-    button { padding: 10px 14px; border-radius: 10px; border: 0; cursor: pointer; }
-    button.primary { background: #2563eb; color: white; }
-    button.danger { background: #ef4444; color: white; }
-    .stream { margin-top: 16px; display:flex; justify-content:center; }
-    img { max-width: 100%; border-radius: 12px; border: 1px solid #e5e7eb; background:#111; }
-    .status { margin-top: 12px; font-size: 14px; color: #374151; word-break: break-word; }
-    .pill { display:inline-block; padding: 4px 8px; border-radius: 999px; font-size:12px; margin-left: 6px; }
-    .ok { background:#dcfce7; color:#166534; }
-    .off{ background:#fee2e2; color:#991b1b; }
-    .message { margin-top: 12px; font-size: 18px; }
+    :root{
+      --bg:#eef3f7; --card:#ffffff; --teal:#9bdad5; --teal-deep:#7bc9c1; --border:#e5e7eb;
+      --muted:#6b7280; --shadow:0 6px 28px rgba(0,0,0,.08);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg)}
+    .wrap{max-width:1180px;margin:20px auto;padding:14px;border-radius:14px;border:1px solid #d7e3ef;background:#eaf1f7}
+    .topbar{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:12px;color:#374151}
+    .left{display:flex;align-items:center;gap:12px}
+    .badge{padding:4px 10px;border-radius:999px;font-size:12px;border:1px solid var(--border);background:#fff}
+    .ok{background:#dcfce7;color:#166534;border-color:#bbf7d0}
+    .off{background:#fee2e2;color:#991b1b;border-color:#fecaca}
+    .btn{padding:10px 14px;border-radius:12px;border:0;cursor:pointer}
+    .primary{background:#2563eb;color:#fff}
+    .danger{background:#ef4444;color:#fff}
+    .grid{display:grid;grid-template-columns:1fr 320px;gap:14px}
+    .stage{background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);
+      position:relative;height:64vh;min-height:420px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .video{max-width:100%;max-height:100%;border-radius:10px;background:#111}
+    .dock{margin-top:12px;background:var(--teal);border-radius:18px;border:1px solid var(--teal-deep);
+      padding:10px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 22px rgba(0,0,0,.08)}
+    .dock-inner{display:flex;gap:10px;overflow:auto;scrollbar-width:none}
+    .dock-inner::-webkit-scrollbar{display:none}
+    .card-gesture{background:#fff;border:1px solid var(--border);border-radius:12px;padding:8px 10px;min-width:56px;
+      display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 12px rgba(0,0,0,.06)}
+    .ellipsis{margin-left:auto;background:#fff;border:1px dashed var(--border);color:#94a3b8;border-radius:12px;padding:8px 14px}
+    .side{background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);
+      display:flex;flex-direction:column;height:64vh;min-height:420px;overflow:hidden}
+    .chat{padding:12px 12px 0 12px;overflow:auto;flex:1}
+    .bubble{max-width:86%;padding:10px 14px;border-radius:16px;margin:8px 0;display:inline-block;line-height:1.3;
+      box-shadow:0 3px 10px rgba(0,0,0,.06);font-size:14px}
+    .bot{background:#d1f5ef;color:#065f46;border:1px solid #9bdad5;border-bottom-left-radius:6px}
+    .sys{background:#f3f4f6;color:#374151;border:1px solid var(--border);border-bottom-right-radius:6px}
+    .inputbar{display:flex;gap:8px;border-top:1px solid var(--border);padding:10px;background:#fafafa}
+    .inputbar input{flex:1;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#fff}
+    .muted{color:#6b7280;font-size:12px}
+    @media (max-width:980px){.grid{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Libras — Detecção em Tempo Real <span id="badge" class="pill off">parado</span></h1>
-
-    <div class="row">
-      <div>
-        <label>API Base URL</label>
-        <input id="api" type="text" value="http://127.0.0.1:8000" style="min-width:280px">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="left">
+        <strong>Wireframe – Libras</strong>
+        <span id="badge" class="badge off">parado</span>
       </div>
-      <div>
-        <label>camera_index</label>
-        <input id="cam" type="number" value="0" min="0" step="1">
-      </div>
-      <div>
-        <label>FPS</label>
-        <input id="fps" type="number" value="30" min="5" max="60" step="1">
-      </div>
-      <div>
-        <label>Largura (opcional)</label>
-        <input id="w" type="number" placeholder="ex: 1280">
-      </div>
-      <div>
-        <label>Altura (opcional)</label>
-        <input id="h" type="number" placeholder="ex: 720">
-      </div>
-      <div>
-        <button class="primary" onclick="start()">Iniciar detecção</button>
-      </div>
-      <div>
-        <button class="danger" onclick="stop()">Parar</button>
+      <div class="right">
+        <button id="btnStart" class="btn primary" onclick="start()">Iniciar</button>
+        <button id="btnStop" class="btn danger" onclick="stop()">Parar</button>
       </div>
     </div>
 
-    <div class="stream">
-      <img id="video" alt="stream" />
-    </div>
+    <div class="grid">
+      <div>
+        <div class="stage">
+          <img id="video" class="video" alt="stream" />
+        </div>
+        <div class="dock">
+          <div id="dock" class="dock-inner"></div>
+          <div class="ellipsis">...</div>
+        </div>
+        <div class="muted" id="status" style="margin-top:6px"></div>
+      </div>
 
-    <div class="message" id="msg">Mensagem: —</div>
-    <div class="status" id="status"></div>
+      <aside class="side">
+        <div id="chat" class="chat">
+          <div class="bubble sys">Generating your sequence…</div>
+        </div>
+        <div class="inputbar">
+          <input placeholder="(futuro) Digite aqui para interagir…" disabled />
+        </div>
+      </aside>
+    </div>
   </div>
 
 <script>
+  // ======= CONFIG PADRÃO (edite aqui se precisar) =======
+  const CONFIG = {
+    BASE_URL: 'http://127.0.0.1:8000',
+    CAMERA_INDEX: 0,
+    FPS: 30,
+    WIDTH: null,   // ex: 1280
+    HEIGHT: null,  // ex: 720
+    POLL_MS: 300,
+  };
+  // ======================================================
+
   const $badge = document.getElementById('badge');
-  const $status = document.getElementById('status');
-  const $msg = document.getElementById('msg');
   const $img = document.getElementById('video');
-  const $api = document.getElementById('api');
+  const $status = document.getElementById('status');
+  const $dock = document.getElementById('dock');
+  const $chat = document.getElementById('chat');
+  const $btnStart = document.getElementById('btnStart');
+  const $btnStop = document.getElementById('btnStop');
 
   let pollTimer = null;
+  let lastLabel = null;
+  const dockMax = 6;
 
-  function apiBase() { return ($api.value || '').replace(/\/+$/, ''); }
+  function apiBase(){ return CONFIG.BASE_URL.replace(/\/+$/,''); }
 
-  function setRunning(running) {
-    if (running) {
+  function setRunning(running){
+    if (running){
       $badge.textContent = 'rodando';
-      $badge.classList.remove('off'); $badge.classList.add('ok');
+      $badge.classList.add('ok'); $badge.classList.remove('off');
+      $btnStart.disabled = true;
+      $btnStop.disabled = false;
     } else {
       $badge.textContent = 'parado';
       $badge.classList.remove('ok'); $badge.classList.add('off');
       $img.src = '';
-      $msg.textContent = 'Mensagem: —';
-      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      clearDock();
+      lastLabel = null;
+      if (pollTimer){ clearInterval(pollTimer); pollTimer = null; }
+      $btnStart.disabled = false;
+      $btnStop.disabled = true;
     }
   }
 
-  async function start() {
+  function addBubble(text, kind='bot'){
+    const b = document.createElement('div');
+    b.className = 'bubble ' + (kind === 'sys' ? 'sys' : 'bot');
+    b.textContent = text;
+    $chat.appendChild(b);
+    $chat.scrollTop = $chat.scrollHeight;
+  }
+
+  function pushDock(label){
+    const item = document.createElement('div');
+    item.className = 'card-gesture';
+    item.textContent = label; // pode trocar por ícone/emoji
+    $dock.appendChild(item);
+    while ($dock.children.length > dockMax){ $dock.removeChild($dock.firstChild); }
+  }
+  function clearDock(){ $dock.innerHTML = ''; }
+
+  async function start(){
+    $btnStart.disabled = true;
     const base = apiBase();
-    const cam = document.getElementById('cam').value || 0;
-    const fps = document.getElementById('fps').value || 30;
-    const w = document.getElementById('w').value;
-    const h = document.getElementById('h').value;
+    const params = new URLSearchParams({
+      camera_index: String(CONFIG.CAMERA_INDEX),
+      target_fps: String(CONFIG.FPS)
+    });
+    if (CONFIG.WIDTH)  params.append('width',  String(CONFIG.WIDTH));
+    if (CONFIG.HEIGHT) params.append('height', String(CONFIG.HEIGHT));
 
-    const params = new URLSearchParams({ camera_index: cam, target_fps: fps });
-    if (w) params.append('width', w);
-    if (h) params.append('height', h);
-
-    try {
-      const res = await fetch(base + '/start_detect?' + params.toString(), { method: 'POST' });
+    try{
+      const res = await fetch(base + '/start_detect?' + params.toString(), { method:'POST' });
       const js = await res.json();
-      if (!res.ok) throw new Error(js.detail || JSON.stringify(js));
+      if(!res.ok) throw new Error(js.detail || JSON.stringify(js));
 
       setRunning(true);
       $img.src = base + '/stream?cb=' + Date.now();
-      $status.textContent = 'Detecção iniciada: ' + JSON.stringify(js);
+      $status.textContent = 'Detecção iniciada.';
 
-      // polling da predição
-      pollTimer = setInterval(async () => {
-        try {
+      addBubble('Generating your sequence…', 'sys');
+
+      pollTimer = setInterval(async ()=>{
+        try{
           const r = await fetch(base + '/prediction');
           const j = await r.json();
-          if (j.status === 'ok') {
-            $msg.textContent = 'Mensagem: ' + j.message;
-          } else {
-            $msg.textContent = 'Mensagem: aguardando predição...';
+          if (j.status === 'ok' && j.prediction){
+            const label = j.prediction.label;
+            if (label !== lastLabel){
+              lastLabel = label;
+              pushDock(label);
+              addBubble(`Foi identificado a letra "${label}" (${(j.prediction.confidence*100).toFixed(1)}%)`);
+            }
           }
-        } catch (e) {
-          // ignora erros transitórios
-        }
-      }, 300);
+        }catch(e){}
+      }, CONFIG.POLL_MS);
 
-    } catch (e) {
+    }catch(e){
       setRunning(false);
       $status.textContent = 'Erro ao iniciar: ' + e.message;
+      addBubble('Falha ao iniciar stream', 'sys');
+    }finally{
+      if (!$img.src) $btnStart.disabled = false;
     }
   }
 
-  async function stop() {
+  async function stop(){
     const base = apiBase();
-    try {
-      const res = await fetch(base + '/stop', { method: 'POST' });
-      const js = await res.json();
+    try{
+      const res = await fetch(base + '/stop', { method:'POST' });
+      await res.json();
       setRunning(false);
-      $status.textContent = 'Parado: ' + JSON.stringify(js);
-    } catch (e) {
+      addBubble('Stream finalizado.', 'sys');
+      $status.textContent = 'Parado.';
+    }catch(e){
       $status.textContent = 'Erro ao parar: ' + e.message;
+      addBubble('Erro ao parar.', 'sys');
     }
   }
 
   // status inicial
-  (async () => {
-    try {
+  (async ()=>{
+    try{
       const res = await fetch(apiBase() + '/health');
       const js = await res.json();
       setRunning(js.running);
-    } catch {}
+    }catch{
+      setRunning(false);
+    }
   })();
 </script>
 </body>
