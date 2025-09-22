@@ -1,10 +1,10 @@
 export const ENDPOINTS = {
-  chatbot: {
-    send: '/chat/send',      
-    sequence: '/chat/sequence'
-  },
+  chatbot: { send: '/chat/send' },
   vision: {
-    segment: '/segment',
-    processedImage: '/processed-image',
+    health: '/health',
+    start: '/start_detect',
+    stop: '/stop',
+    stream: '/stream',
+    prediction: '/prediction',
   },
-};
+}

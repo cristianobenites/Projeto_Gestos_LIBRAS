@@ -6,6 +6,7 @@ import { makeMessageSender } from '@/features/chatbot'
 import type { ChatMessage } from '@/features/chatbot'
 import { LettersStrip } from '@/features/alphabet'
 import lettersMap from '@/shared/assets/lettersMap'
+import { VisionPanel } from '@/features/vision'
 
 function newId() {
   return Math.random().toString(36).slice(2)
@@ -64,6 +65,18 @@ export default function ChatbotPage() {
     }
   }
 
+  function appendAssistant(content: string) {
+  setMessages((m) => [
+    ...m,
+    {
+      id: newId(),
+      role: 'assistant',
+      content,
+      createdAt: new Date().toISOString(),
+    },
+  ])
+}
+
   return (
   <ChatbotLayout
     sidebar={
@@ -92,6 +105,9 @@ export default function ChatbotPage() {
         minHeight: 0,                  // 🔑
       }}
     >
+            <div style={{ minHeight: 0 }}>
+        <VisionPanel onAssistantMessage={appendAssistant} /> {/* ✅ stream + botões + push no chat */}
+      </div>
     <div style={{ minHeight: 0, overflow: 'hidden' }}>{/* sua área principal */}</div>
       <LettersStrip
         letters={letters}
