@@ -15,23 +15,25 @@ import joblib
 class RealtimeHandDetector:
     """
     Stream em tempo real com detecção de mão (MediaPipe) + classificação (TensorFlow).
-    Produz frames anotados e mantém a última predição com confiança.
+    Compatível com endpoints que usam: start/stop/is_running/get_latest_jpeg/get_latest_prediction/list_cameras.
+
+    Predição frame-a-frame (1x63): extrai 21 landmarks (x,y,z) -> vetor 63 e usa o último frame.
     """
 
     def __init__(
         self,
         weights_dir: str = "weights",
-        model_name: str = "modelo_libras_lstm.h5",
+        model_name: str = "modelo_libras_cnn.h5",
         label_encoder_name: str = "label_encoder_libras.pkl",
-        sequence_len: int = 15,
+        sequence_len: int = 15,       # mantido por compatibilidade (histórico)
         target_fps: int = 30,
         jpeg_quality: int = 85,
+        init_countdown_seconds: int = 3,  # << novo: contagem antes de identificar
     ):
         self.weights_dir = weights_dir
         self.model_path = os.path.join(weights_dir, model_name)
         self.le_path = os.path.join(weights_dir, label_encoder_name)
 
-        # modelo e label encoder
         if not os.path.exists(self.model_path):
             raise FileNotFoundError(f"Modelo não encontrado: {self.model_path}")
         if not os.path.exists(self.le_path):
@@ -40,14 +42,13 @@ class RealtimeHandDetector:
         self.model: tf.keras.Model = tf.keras.models.load_model(self.model_path)
         self.le = joblib.load(self.le_path)
 
-        # mediapipe
         self.mp_hands = mp.solutions.hands
         self.mp_drawing = mp.solutions.drawing_utils
         self.hands = None  # será criado no start()
 
         # captura
         self._cap: Optional[cv2.VideoCapture] = None
-        self._backend_flag = cv2.CAP_DSHOW  # bom no Windows; ignorado em Linux/macOS
+        self._backend_flag = cv2.CAP_DSHOW
         self._thread: Optional[threading.Thread] = None
         self._running = threading.Event()
 
@@ -57,13 +58,15 @@ class RealtimeHandDetector:
         self.target_fps = max(5, min(int(target_fps), 60))
         self.jpeg_quality = max(50, min(int(jpeg_quality), 95))
 
-        # compartilhamento de estado
+        # estado compartilhado
         self._last_frame = None
         self._last_pred: Optional[Dict] = None
         self._lock = threading.Lock()
 
-        # limiar opcional para exibir (pode ajustar no futuro)
+        # thresholds / init
         self.conf_threshold = 0.50
+        self.init_countdown_seconds = max(0, int(init_countdown_seconds))
+        self._init_deadline: float = 0.0  # timestamp até quando mostrar contagem
 
     # -------------------------
     # CONTROLE
@@ -80,7 +83,6 @@ class RealtimeHandDetector:
         target_fps: Optional[int] = None,
     ):
         if self.is_running():
-            # já rodando: apenas atualiza FPS se pedido
             if target_fps:
                 self.target_fps = max(5, min(int(target_fps), 60))
             return
@@ -88,7 +90,6 @@ class RealtimeHandDetector:
         if target_fps:
             self.target_fps = max(5, min(int(target_fps), 60))
 
-        # abre câmera
         cap = cv2.VideoCapture(camera_index, self._backend_flag)
         if not cap.isOpened():
             cap.release()
@@ -104,7 +105,6 @@ class RealtimeHandDetector:
 
         self._cap = cap
 
-        # cria MediaPipe Hands
         self.hands = self.mp_hands.Hands(
             static_image_mode=False,
             max_num_hands=1,
@@ -112,11 +112,13 @@ class RealtimeHandDetector:
             min_tracking_confidence=0.5,
         )
 
-        # zera buffers
         self.sequence.clear()
         with self._lock:
             self._last_frame = None
             self._last_pred = None
+
+        # define o prazo da contagem (mostramos overlay e NÃO fazemos predição nesse período)
+        self._init_deadline = time.time() + self.init_countdown_seconds
 
         self._running.set()
 
@@ -132,12 +134,10 @@ class RealtimeHandDetector:
             while self._running.is_set():
                 ok, frame = self._cap.read()
                 if not ok or frame is None:
-                    # sem frame (câmera ocupada / etc.) — tenta no próximo ciclo
                     next_ts += frame_interval
                     time.sleep(max(0, next_ts - time.time()))
                     continue
 
-                # processo de detecção
                 annotated, pred = self._process_frame(frame)
 
                 with self._lock:
@@ -145,7 +145,6 @@ class RealtimeHandDetector:
                     if pred is not None:
                         self._last_pred = pred
 
-                # controla FPS
                 next_ts += frame_interval
                 sleep_left = next_ts - time.time()
                 if sleep_left > 0:
@@ -196,7 +195,6 @@ class RealtimeHandDetector:
             hand_landmarks = result.multi_hand_landmarks[0]
             self.mp_drawing.draw_landmarks(annotated, hand_landmarks, self.mp_hands.HAND_CONNECTIONS)
 
-            # 21 pontos * (x, y, z) => 63 floats
             kps = []
             for lm in hand_landmarks.landmark:
                 kps.extend([lm.x, lm.y, lm.z])
@@ -208,35 +206,43 @@ class RealtimeHandDetector:
         Retorna (frame_annotado, pred_dict ou None).
         pred_dict: {"label": str, "confidence": float, "timestamp": float}
         """
+
+        now = time.time()
         kps, annotated = self._extract_keypoints_and_draw(frame)
 
+        # --------- FASE DE CONTAGEM INICIAL ----------
+        if now < self._init_deadline:
+            # durante a contagem, não fazemos predição; apenas guia visual
+            remaining = max(0, int(round(self._init_deadline - now)))
+            msg = f"Iniciando em {remaining}s... Posicione a mão"
+            cv2.putText(annotated, msg, (10, 40), cv2.FONT_HERSHEY_SIMPLEX, 1.1, (0, 215, 255), 3, cv2.LINE_AA)
+            # limpamos histórico para começar "limpo" após a contagem
+            self.sequence.clear()
+            return annotated, None
+
+        # --------- APÓS A CONTAGEM: PODE IDENTIFICAR ----------
         if kps is not None:
             self.sequence.append(kps)
 
-            if len(self.sequence) == self.sequence_len:
-                # prepara entrada (1, T, 63)
-                input_seq = np.expand_dims(np.array(self.sequence, dtype=np.float32), axis=0)
-                preds = self.model.predict(input_seq, verbose=0)
-                pred_class = int(np.argmax(preds, axis=1)[0])
-                conf = float(np.max(preds, axis=1)[0])
-                label = self.le.inverse_transform([pred_class])[0]
+            # usa APENAS o último frame (1x63) — compatível com o modelo CNN/Dense
+            last_frame = np.expand_dims(np.array(self.sequence[-1], dtype=np.float32), axis=0)
+            preds = self.model.predict(last_frame, verbose=0)
 
-                # escreve no frame
-                color = (0, 200, 0) if conf >= self.conf_threshold else (0, 165, 255)  # verde/laranja
-                txt = f"Letra: {label} ({conf*100:.1f}%)"
-                cv2.putText(annotated, txt, (10, 40), cv2.FONT_HERSHEY_SIMPLEX, 1.1, color, 3, cv2.LINE_AA)
+            pred_class = int(np.argmax(preds[0]))
+            conf = float(preds[0][pred_class])
+            label = self.le.inverse_transform([pred_class])[0]
 
-                return annotated, {"label": label, "confidence": conf, "timestamp": time.time()}
-            else:
-                # janela ainda incompleta
-                cv2.putText(annotated, f"Coletando sequencia: {len(self.sequence)}/{self.sequence_len}",
-                            (10, 40), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (200, 200, 0), 2, cv2.LINE_AA)
+            color = (0, 200, 0) if conf >= self.conf_threshold else (0, 165, 255)
+            txt = f"Letra: {label} ({conf*100:.1f}%)"
+            cv2.putText(annotated, txt, (10, 40), cv2.FONT_HERSHEY_SIMPLEX, 1.1, color, 3, cv2.LINE_AA)
+
+            return annotated, {"label": label, "confidence": conf, "timestamp": time.time()}
+
         else:
-            # sem mão
+            # sem mão detectada
             cv2.putText(annotated, "Nenhuma mao detectada", (10, 40),
-                        cv2.FONT_HERSHEY_SIMPLEX, 1.0, (50, 50, 255), 2, cv2.LINE_AA)
-
-        return annotated, None
+                        cv2.FONT_HERSHEY_SIMPLEX, 1.1, (50, 50, 255), 3, cv2.LINE_AA)
+            return annotated, None
 
     # -------------------------
     # SAÍDAS
@@ -256,7 +262,6 @@ class RealtimeHandDetector:
         with self._lock:
             return None if self._last_pred is None else dict(self._last_pred)
 
-    # utilitário para listar câmeras
     @staticmethod
     def list_cameras(max_index: int = 10) -> List[Dict]:
         found: List[Dict] = []

@@ -17,7 +17,7 @@ app.add_middleware(
 
 detector = RealtimeHandDetector(
     weights_dir="model/weights",
-    model_name="modelo_libras_lstm.h5",
+    model_name="modelo_libras_cnn.h5",
     label_encoder_name="label_encoder_libras.pkl",
     sequence_len=15,
     target_fps=30,

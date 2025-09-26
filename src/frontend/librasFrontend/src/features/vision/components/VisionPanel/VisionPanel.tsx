@@ -47,15 +47,15 @@ const StreamImg = styled.img`
 `
 
 type Props = {
-  /** Envia um texto como se fosse uma mensagem do assistente no chatbot */
   onAssistantMessage?: (content: string) => void
+  onPrediction?: (pred: { label: string; confidence: number }) => void  // ⬅️ novo
 }
 
-export default function VisionPanel({ onAssistantMessage }: Props) {
+
+export default function VisionPanel({ onAssistantMessage, onPrediction }: Props) {
   const [running, setRunning] = useState(false)
   const [imgSrc, setImgSrc] = useState<string | null>(null)
   const pollRef = useRef<number | null>(null)
-  const lastMsgRef = useRef<string>('') // evita mensagens repetidas demais
 
   const begin = useCallback(async () => {
     try {
@@ -69,22 +69,17 @@ export default function VisionPanel({ onAssistantMessage }: Props) {
         try {
           const data = await getPrediction()
           if (data?.status === 'ok') {
-            // mensagem amigável do backend
-            if (data.message && data.message !== lastMsgRef.current) {
-              lastMsgRef.current = data.message
-              onAssistantMessage?.(data.message)
-            }
+            const { label, confidence } = data.prediction
+            onPrediction?.({ label, confidence })  // ⬅️ envia para a barra
           }
         } catch {
           /* silencia erros intermitentes de polling */
         }
       }, 800)
-} catch (err) {
-  if (import.meta.env.DEV) console.error(err)
-  onAssistantMessage?.('❌ Não foi possível iniciar a detecção.')
-}
-
-  }, [onAssistantMessage])
+    } catch {
+      onAssistantMessage?.('❌ Não foi possível iniciar a detecção.')
+    }
+  }, [onAssistantMessage, onPrediction])
 
   const end = useCallback(async () => {
     try {
@@ -94,10 +89,10 @@ export default function VisionPanel({ onAssistantMessage }: Props) {
       setImgSrc(null)
       if (pollRef.current) window.clearInterval(pollRef.current)
       pollRef.current = null
-      lastMsgRef.current = ''
       onAssistantMessage?.('⛔️ Detecção parada.')
+      onPrediction?.({ label: '', confidence: 0 }) // zera a barra
     }
-  }, [onAssistantMessage])
+  }, [onAssistantMessage, onPrediction])
 
   // cleanup ao desmontar
   useEffect(() => {
