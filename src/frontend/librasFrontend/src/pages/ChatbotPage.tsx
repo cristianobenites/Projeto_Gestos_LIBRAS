@@ -122,11 +122,16 @@ export default function ChatbotPage() {
         </div>
 
         <LettersStrip
-          letters={letters}
-          images={lettersMap}
-          pageSize={3}                 // mostra no máx. 3 por vez
-          style={{ alignSelf: 'end' }} // colada ao rodapé da coluna esquerda
-        />
+        letters={letters}
+        images={lettersMap}
+        pageSize={3}
+        tileSize={120}       // ↑ maior se quiser
+        gap={20}
+        padding={20}
+        navButtonSize={48}
+        style={{ alignSelf: 'end' }}
+      />
+
       </div>
     </ChatbotLayout>
   )
