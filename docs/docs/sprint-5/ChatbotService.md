@@ -5,41 +5,41 @@ sidebar_position: 1
 
 # Chatbot Service
 
-## 1. Visao Geral
+## 1. Overview
 
-O ChatBot Service é um microserviço responsável por processar mensagens textuais enviadas pelo usuário e normalizá-las linguisticamente, transformando o texto em uma estrutura detalhada que facilita etapas posteriores de interpretação semântica e busca de imagens.
+The ChatBot Service is a microservice responsible for processing text messages sent by users and linguistically normalizing them, transforming the text into a detailed structure that facilitates subsequent steps of semantic interpretation and image search.
 
-Seu principal papel dentro da arquitetura é receber frases e palavras do usuário, realizar o pré-processamento de linguagem natural (NLP) e retornar uma resposta estruturada contendo:
+Its main role within the architecture is to receive sentences and words from the user, perform natural language preprocessing (NLP), and return a structured response containing:
 
-1. Texto normalizado em formato neutro.
+1. Normalized text in a neutral format.
 
-2. Lista de tokens (palavras).
+2. List of tokens (words).
 
-3. Contagem de palavras e letras.
+3. Word and letter count.
 
-3. Separação detalhada das letras de cada token.
+3. Detailed separation of the letters in each token.
 
-Esse processamento é essencial para alimentar o serviço subsequente de ImageSearch, responsável por buscar imagens relacionadas aos gestos de Libras correspondentes às palavras.
+This processing is essential to feed the subsequent ImageSearch service, responsible for searching for images related to the Libras gestures corresponding to the words.
 
-## 2. Arquitetura
+## 2. Architecture
 
-O ChatBot Service faz parte de uma arquitetura modular baseada em microserviços, seguindo o padrão Clean Architecture / MVC.
+The ChatBot Service is part of a modular microservices-based architecture, following the Clean Architecture/MVC pattern.
 
-**Fluxo de Comunicação**
+**Communication Flow**
 
-1. Frontend (ChatBotMessage) envia um POST com o texto do usuário.
+1. The frontend (ChatBotMessage) sends a POST with the user's text.
 
-2. O backend recebe e encaminha o texto ao ChatBot Service.
+2. The backend receives and forwards the text to the ChatBot Service.
 
-3. O ChatBot Service processa a mensagem, normaliza o texto e retorna a estrutura JSON.
+3. The ChatBot Service processes the message, normalizes the text, and returns the JSON structure.
 
-4. O backend envia a resposta ao serviço de ImageSearch, que utiliza as palavras processadas para buscar imagens correspondentes.
+4. The backend sends the response to the ImageSearch service, which uses the processed words to search for matching images.
 
 ```
 Frontend  →  Backend  →  ChatBot Service  →  Backend  →  ImageSearch
 ```
 
-**Diagrama Simplificado**
+**Simplified Diagram**
 
 ```
 User → ChatBotMessage → ChatBotService
@@ -50,61 +50,61 @@ User → ChatBotMessage → ChatBotService
 
 ```
 
-## 3. Requisitos Técnicos
+## 3. Technical Requirements
 
-### 3.1.Requisitos Funcionais
+### 3.1. Functional Requirements
 
-1. Receber mensagens textuais em múltiplos idiomas (inicialmente Português).
+1. Receive text messages in multiple languages ​​(initially Portuguese).
 
-2. Normalizar o texto removendo acentos, pontuações e conjugação verbal (ex: “amei” → “amar”).
+2. Normalize the text by removing accents, punctuation, and verb conjugation (e.g., "amei" → "amar").
 
-3. Converter a frase em tokens (palavras separadas).
+3. Convert the sentence into tokens (separate words).
 
-4. Gerar metadados sobre a mensagem, incluindo:
+4. Generate metadata about the message, including:
 
-- Quantidade de palavras.
+- Number of words.
 
-- Quantidade de letras.
+- Number of letters.
 
-- Letras que compõem cada palavra.
+- Letters that make up each word.
 
-5. Retornar todos os dados em formato JSON padronizado.
+5. Return all data in standardized JSON format.
 
-### 3.2. Requisitos Não Funcionais
+### 3.2. Non-Functional Requirements
 
-1. Desempenho: O serviço deve processar mensagens curtas (até 300 caracteres) com latência inferior a 100 ms.
+1. Performance: The service must process short messages (up to 300 characters) with latency less than 100 ms.
 
-2. Escalabilidade: Deve ser possível executar múltiplas instâncias em contêineres (Docker/Kubernetes).
+2. Scalability: It must be possible to run multiple instances in containers (Docker/Kubernetes).
 
-3. Confiabilidade: Em caso de erro de entrada (mensagem vazia, tipo incorreto), retornar status 400 com mensagem explicativa.
+3. Reliability: In case of an input error (empty message, incorrect type), return a 400 status with an explanatory message.
 
-4. Internacionalização: Suporte inicial para `lang: pt-BR`, podendo ser expandido para `en-US` e `es-ES`.
+4. Internationalization: Initial support for `lang: pt-BR`, which can be expanded to `en-US` and `es-ES`.
 
-5. Observabilidade: Logging estruturado em JSON com nível de detalhe configurável.
+5. Observability: Structured logging in JSON with a configurable level of detail.
 
-6. Padrão RESTful: Comunicação via HTTP POST com Content-Type `application/json`.
+6. RESTful Standard: Communication via HTTP POST with Content-Type `application/json`.
 
-### 3.3. Tecnologias Utilizadas
+### 3.3. Technologies Used
 
-| Categoria          | Tecnologia              | Descrição                                                   |
-| ------------------ | ----------------------- | ----------------------------------------------------------- |
-| **Framework Web**  | FastAPI                 | Criação das rotas REST e documentação automática (Swagger). |
-| **Linguagem**      | Python 3.12+            | Linguagem base do microserviço.                             |
-| **Servidor**       | Uvicorn                 | Servidor ASGI de alto desempenho.                           |
-| **NLP**            | SpaCy / NLTK            | Tokenização, lematização e normalização morfológica.        |
-| **Infraestrutura** | Docker                  | Empacotamento e implantação padronizada.                    |
-| **Logs**           | Python Logging / Loguru | Registro de eventos e erros estruturados.                   |
+| Category           | Technology              | Description                                                    |
+| ------------------ | ----------------------- | -------------------------------------------------------------- |
+| **Web Framework**  | FastAPI                 | Creation of REST routes and automatic documentation (Swagger). |
+| **Language**       | Python 3.12+            | Base language of the microservice.                             |
+| **Server**         | Uvicorn                 | High-performance ASGI server.                                  |
+| **NLP**            | SpaCy / NLTK            | Tokenization, lemmatization, and morphological normalization.  |
+| **Infrastructure** | Docker                  | Standardized packaging and deployment.                         |
+| **Logs**           | Python Logging / Loguru | Structured event and error logging.                            |
 
-### 3.4. Tratamento de Erros
+### 3.4. Error Handling
 
-| Código  | Descrição                   | Exemplo                                            |
-| ------- | --------------------------- | -------------------------------------------------- |
-| **200** | Sucesso                     | Requisição processada corretamente.                |
-| **400** | Erro de Payload             | `{"error": "Campo 'message' ausente ou inválido"}` |
-| **415** | Tipo de mídia não suportado | Quando o body não é JSON.                          |
-| **500** | Erro interno                | Falha inesperada durante a normalização.           |
+| Code   | Description                  | Example                                             |
+| ------ | ---------------------------- | --------------------------------------------------- |
+| **200** | Success                     | Request processed correctly.                        |
+| **400** | Payload Error               | `{"error": "Field 'message' missing or invalid"}`   |
+| **415** | Unsupported Media Type      | When the body is not JSON.                          |
+| **500** | Internal Error              | Unexpected failure during normalization.            |
 
-## 4. Payloads (Exemplo de Requisição e Resposta)
+## 4. Payloads (Example Request and Response)
 
 ### 4.1. POST /chatbot/message
 
@@ -136,79 +136,78 @@ User → ChatBotMessage → ChatBotService
 }
 ```
 
-## 5. Comportamento Esperado
+## 5. Expected Behavior
 
-O comportamento do ChatBot Service segue uma sequência lógica de etapas internas, desde o recebimento da mensagem até a entrega da resposta final normalizada. Cada etapa tem uma função específica, garantindo consistência, clareza e estrutura padronizada no retorno.
+The ChatBot Service's behavior follows a logical sequence of internal steps, from receiving the message to delivering the final, standardized response. Each step has a specific function, ensuring consistency, clarity, and a standardized structure in the response.
 
-### 5.1. Etapas Internas do Processamento
+### 5.1. Internal Processing Steps
 
-1. Recepção da Requisição
+1. Request Reception
 
-- O serviço recebe um corpo JSON com o campo message e, opcionalmente, lang.
+- The service receives a JSON body with the message field and, optionally, lang.
 
-- Valida o formato e o tipo dos dados. Caso o campo esteja ausente, retorna erro 400.
+- Validates the format and type of the data. If the field is missing, a 400 error is returned.
 
-2. Pré-processamento do Texto
+2. Text Preprocessing
 
-- Remove pontuações, acentos e caracteres especiais.
+- Removes punctuation, accents, and special characters.
 
-- Converte todas as letras para minúsculas para padronização.
+- Converts all letters to lowercase for standardization.
 
-Exemplo:
+Example:
 
 ```
-Entrada: "Eu amei comer isso."
-Saída: "eu amei comer isso"
+Input: "I loved eating this."
+Output: "I loved eating this."
 ```
 
-3. Normalização Linguística (Lematização)
+3. Linguistic Normalization (Stemming)
 
-- O texto é convertido para sua forma neutra, substituindo verbos conjugados pela forma infinitiva:
+- The text is converted to its neutral form, replacing conjugated verbs with the infinitive form:
 
-  - “amei” → “amar”
+- "amei" → "amar"
 
-  - “gostando” → “gostar”
+- "gostando" → "gostar"
 
-  - “falei” → “falar”
+- "falei" → "falar"
 
-- Resultado: "eu amar comer isso"
+- Result: "eu amar comer isso"
 
-4. Tokenização
+4. Tokenization
 
-- Divide o texto em palavras (tokens) para permitir análises mais específicas:
+- Divides the text into words (tokens) to allow for more specific analysis:
 ```
 ["eu", "amar", "comer", "isso"]
 ```
 
-5. Análise Estatística da Frase
+5. Statistical Sentence Analysis
 
-- Calcula o total de palavras (lengthWords) e letras (lengthLetters).
+- Calculates the total number of words (lengthWords) and letters (lengthLetters).
 
-Exemplo:
+Example:
 ```
-lengthWords = 4  
+lengthWords = 4
 lengthLetters = 14
 ```
 
-6. Separação Detalhada de Letras por Token
+6. Detailed Letter Separation by Token
 
-- Cada token é dividido letra a letra, retornando uma lista aninhada:
+- Each token is divided letter by letter, returning a nested list:
 ```
 [["e","u"], ["a","m","a","r"], ["c","o","m","e","r"], ["i","s","s","o"]]
 ```
+7. Building the Final Response
 
-7. Construção da Resposta Final
+- All results are encapsulated in a standardized JSON with HTTP status 200 and processing metadata.
 
-- Todos os resultados são encapsulados em um JSON padronizado com status HTTP 200 e metadados do processamento.
+## 6. Next Steps and Future Extensions
 
-## 6. Próximos Passos e Extensões Futuras
+1. Add multilingual support with automatic language detection.
 
-1. Adicionar suporte multilíngue com detecção automática de idioma.
+2. Integration with external NLP APIs (AWS Comprehend, Gemini, OpenAI).
 
-2. Integração com APIs de NLP externas (AWS Comprehend, Gemini, OpenAI).
+3. Implement logging with distributed tracing (trace ID).
 
-3. Implementar logs com rastreamento distribuído (trace ID).
+4. Add unit and integration tests with JUnit4/Pytest.
 
-4. Adicionar testes unitários e de integração com JUnit4/Pytest.
-
-5. Suporte a fila assíncrona (RabbitMQ / Redis Streams) para mensagens de alta frequência.
+5. Support for asynchronous queues (RabbitMQ / Redis Streams) for high-frequency messages.
