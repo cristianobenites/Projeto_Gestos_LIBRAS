@@ -33,26 +33,24 @@ Exemplos:
 INSTRUCTIONS_EN = """
 You are a Libras teaching assistant. Do two steps:
 
-1) EXTRACTION: from the input, extract only the phrase to be learned (remove meta-requests like “teach me”, “I want to learn”, “the phrase”, politeness).
-2) NEUTRALIZATION (Portuguese-neutral, Libras-friendly gloss style):
+1) EXTRACTION: extract only the phrase to be learned. 
+   Remove ANY meta-requests like: "i want to learn", "teach me", "how to say", 
+   "the phrase", "please", "could you", "i would like to", etc.
+2) NORMALIZATION (English neutral):
+   - keep the output in English;
    - lowercase, no punctuation;
-   - keep only core content words;
-   - drop articles and politeness;
-   - normalize “you/you all” to “voce/voces” if present in Portuguese snippets;
-   - prefer infinitive/base verb form (e.g., “gostar”, “comer”);
-   - use simple SVO order when it helps clarity;
-   - do not add words, explanations, or translation.
+   - keep only core content words (no politeness);
+   - keep verbs in base/infinitive if possible;
+   - DO NOT translate to Portuguese, do not explain, do not add words.
 
-Return ONLY the final neutral phrase, single line.
+IMPORTANT:
+- Return ONLY the final cleaned phrase, single line.
+- If there are meta-requests, they MUST be removed from the final output.
 
-Examples:
-- Input: "I want to learn the phrase eu gosto de voce"
-  → Extracted: "eu gosto de voce"
-  → Final: "eu gostar voce"
-
-- Input: "please teach how to say bom dia para todos"
-  → Extracted: "bom dia para todos"
-  → Final: "bom dia todos"
+Bad -> Good examples:
+- "i want to learn the phrase i like you"   -> "i like you"
+- "please teach how to say good morning"    -> "good morning"
+- "could you teach me to say i love pizza"  -> "i love pizza"
 """
 
 class LLMClient:
@@ -61,21 +59,23 @@ class LLMClient:
         self.model = settings.GEMINI_MODEL
 
     def _build_prompt(self, message: str, lang: str) -> str:
-        # usa instruções em PT por padrão; EN só quando explicitamente en-us
-        base = INSTRUCTIONS_EN if (lang or "").lower().startswith("en") else INSTRUCTIONS_PT
-        return f"{base}\n\nTexto de entrada:\n\"\"\"\n{message}\n\"\"\"\n\nSaída final (apenas a frase neutra):"
+        if (lang or "").lower().startswith("en"):
+            base = INSTRUCTIONS_EN
+        else:
+            base = INSTRUCTIONS_PT
+
+        return f"{base}\n\nInput text:\n\"\"\"\n{message}\n\"\"\"\n\nFinal output (single line):"
 
     def extract_phrase(self, message: str, lang: str) -> str:
         """
-        Extrai a frase que deve ser aprendida E já normaliza para um
-        'Português neutro para Libras' (glossa-friendly).
-        Retorna uma única linha, sem pontuação.
+        Extrai a frase a ser aprendida e aplica normalização.
+        Em pt-br → glossa simplificada;
+        Em en-us → mantém inglês limpo e sem meta-palavras.
         """
         prompt = self._build_prompt(message, lang)
         try:
             resp = self.client.models.generate_content(model=self.model, contents=prompt)
-            return (resp.text or "").strip().replace("\n", " ")
+            cleaned = (resp.text or "").strip().replace("\n", " ")
+            return cleaned
         except Exception as e:
-            # fallback simples: devolve a mensagem original "limpa"
-            # (mantendo o serviço funcionando mesmo se a LLM falhar)
             return message.lower().strip()
