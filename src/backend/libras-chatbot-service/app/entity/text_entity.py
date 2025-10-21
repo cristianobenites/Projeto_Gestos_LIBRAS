@@ -16,4 +16,7 @@ class NormalizationResponse(BaseModel):
 class TextResponse(BaseModel):
     status: str = "ok"
     statusCode: int = 200
+    langage: str
+    type: str
     normalization: NormalizationResponse
+

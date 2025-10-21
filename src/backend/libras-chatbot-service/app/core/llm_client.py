@@ -4,6 +4,8 @@ from app.core.config import settings
 INSTRUCTIONS_PT = """
 Você é um assistente de ensino de Libras. Tarefa em duas etapas:
 
+Se necessario, traduza para o português primeiro.
+
 1) EXTRAÇÃO: a partir do texto dado, extraia somente a frase/conteúdo que deve ser aprendido (remova pedidos meta como “quero aprender”, “me ensine”, “a frase”, “poderia”, etc.).
 2) NEUTRALIZAÇÃO (Português neutro para Libras - estilo glossa):
    - deixe tudo minúsculo, sem pontuação;
@@ -32,6 +34,8 @@ Exemplos:
 
 INSTRUCTIONS_EN = """
 You are a Libras teaching assistant. Do two steps:
+
+If necessary, translate into English first.
 
 1) EXTRACTION: extract only the phrase to be learned. 
    Remove ANY meta-requests like: "i want to learn", "teach me", "how to say", 
