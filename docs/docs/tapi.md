@@ -58,24 +58,25 @@ Aumento de Receita para Empresas Parceiras
 
 ## Cronograma de Trabalho
 
-Sprint 1 (08/08/2025 - 15/08/2025) 
+Sprint 1 (15/10/2025 - 24/010/2025) 
 - Tarefa 1: Tapi do módulo 15
-- Tarefa 2: Formulário
+- Tarefa 2: Serviço de chatbot
 
-Sprint 2 (18/08/2025 - 29/08/2025)
-- Tarefa 1: Análise e inclusão de tópicos voltada a negócios
-- Tarefa 2: Criação da patente do produto (Estudo e Passos Iniciais)
+Sprint 2 (27/010/2025 - 07/11/2025)
+- Tarefa 1: Serviço de bucket
+- Tarefa 2: Refinamento do modelo de visão computacional(Inicio do desenvolvimento)
 
-Sprint 3 (01/09/2025 - 12/08/2025)
-- Tarefa 1: Criação da patente do produto (Finalização)
-- Tarefa 2: Api de retorno do modelo de visão computacional ( Início do desenvolvimento com arquitetura)
+Sprint 3 (10/11/2025 - 21/11/2025)
+- Tarefa 1:  Serviço de Modelo de visão computacional
+- Tarefa 2:  Refinamento do modelo de visão computacional(Continuação)
 
-Sprint 4 (15/09/2025 - 26/09/2025)
-- Tarefa 1: Api de retorno do modelo de visão computacional (Finalização)
-- Tarefa 2: Criação do frontend
+Sprint 4 (24/11/2025 - 05/12/2025)
+- Tarefa 1: Preparação para o pitch
+- Tarefa 2:  Refinamento do modelo de visão computacional(Fim)
 
-Sprint 5 (29/09/2025 - 10/10/2025)
-- Tarefa 1:  Início do desenvolvimento do backend para integração com a api de retorno do modelo de visão computacional  com o frontend e criação de um bucket 
+Sprint 5 (08/12/2025 - 19/12/2025)
+- Tarefa 1:  Últimos ajustes do projeto
+- Tarefa 2: Documentação Final
 
 ## Escopo
 
