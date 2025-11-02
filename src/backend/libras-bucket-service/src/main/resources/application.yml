@@ -1,0 +1,10 @@
+server:
+  port: 8080
+
+resolver:
+  extensions: png, jpg, jpeg, webp, gif, mp4
+
+assets:
+  gcs:
+    bucket: ${GCS_BUCKET:libras-bucket}
+  try-extensions: ${RESOLVER_EXTENSIONS:mp4,webm,png,jpg,jpeg,gif}
