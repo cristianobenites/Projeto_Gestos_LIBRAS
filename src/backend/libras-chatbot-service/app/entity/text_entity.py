@@ -1,8 +1,9 @@
 from pydantic import BaseModel
 from typing import List
+from typing import List, Literal
 
 class TextRequest(BaseModel):
-    type: str     # "text" | "audio" | "letters" (mantive livre p/ futuro)
+    type: Literal["text", "word"]     
     langage: str  # "pt-br" | "en-us"
     message: str
 
