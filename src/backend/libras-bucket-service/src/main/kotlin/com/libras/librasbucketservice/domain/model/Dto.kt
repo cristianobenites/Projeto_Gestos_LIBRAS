@@ -34,5 +34,20 @@ data class ResolveResponse(
     val counts: Map<String, Int>,
     val missing: List<String>? = null,
     val items: List<ItemResult>? = null,
+    val words: List<WordBlock>? = null,
     val message: String? = null
+)
+
+data class WordLetter(
+    val char: String,
+    val storageKey: String,
+    val mediaType: String,
+    val encoding: String = "base64",
+    val sizeBytes: Long,
+    val data: String
+)
+
+data class WordBlock(
+    val token: String,
+    val letters: List<WordLetter>
 )
