@@ -1,11 +1,11 @@
 {
-    "position": 1,
+    "position": 3,
     "label": "Sprint 1",
     "collapsible": true,
     "collapsed": false,
     "className": "red",
     "link": {
       "type": "generated-index",
-      "title": "Overview Sprint 3"
+      "title": "Overview Sprint 1"
     }
   }
