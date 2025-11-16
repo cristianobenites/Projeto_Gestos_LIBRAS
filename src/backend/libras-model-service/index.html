@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <title>Libras Vision – Painel Completo</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #020617;
+      color: #e2e8f0;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #38bdf8;
+      margin-bottom: 20px;
+    }
+
+    .section {
+      background: #0f172a;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 20px;
+      border: 1px solid #1e293b;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+
+    h2 {
+      color: #38bdf8;
+      margin-top: 0;
+    }
+
+    label {
+      font-size: 14px;
+      margin-right: 6px;
+    }
+
+    input, select, textarea, button {
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 8px 10px;
+      color: #e2e8f0;
+      font-size: 14px;
+      margin-right: 6px;
+      margin-bottom: 6px;
+    }
+
+    textarea {
+      width: 100%;
+      resize: vertical;
+      min-height: 65px;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-green { background: #10b981; border-color: #10b981; color: white; }
+    .btn-red   { background: #ef4444; border-color: #ef4444; color: white; }
+    .btn-blue  { background: #3b82f6; border-color: #3b82f6; color: white; }
+
+    #videoStream {
+      width: 100%;
+      max-height: 360px;
+      border-radius: 12px;
+      border: 2px solid #1e293b;
+      background: black;
+    }
+
+    pre {
+      background: #020617;
+      border: 1px solid #1e293b;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .row {
+      margin-bottom: 12px;
+    }
+
+    #timerBarWrapper {
+      width: 100%;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    #timerBar {
+      height: 100%;
+      width: 0%;
+      background: #3b82f6;
+      transition: width 0.2s ease;
+    }
+
+    .feedback-success {
+      color: #10b981;
+      font-weight: bold;
+    }
+    .feedback-wait {
+      color: #fbbf24;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      font-size: 11px;
+      margin-right: 4px;
+      border: 1px solid #334155;
+    }
+  </style>
+</head>
+
+<body>
+<div class="container">
+
+  <h1>Libras Vision – Painel Completo</h1>
+
+  <!-- CONFIGURAÇÃO -->
+  <div class="section">
+    <h2>Configuração Geral</h2>
+
+    <div class="row">
+      <label>Backend URL:</label>
+      <input id="backendUrl" value="http://127.0.0.1:8000" size="30" />
+    </div>
+
+    <div class="row">
+      <label>Linguagem:</label>
+      <select id="language">
+        <option value="pt-br">pt-br (Libras)</option>
+        <option value="en-us">en-us (ASL)</option>
+      </select>
+
+      <label>Câmera:</label>
+      <input id="cameraIndex" type="number" placeholder="0" style="width:80px;" />
+
+      <label>FPS:</label>
+      <input id="fps" type="number" value="30" style="width:80px;" />
+    </div>
+
+    <div class="row">
+      <button id="btnStartCapture" class="btn-green">Iniciar captura</button>
+      <button id="btnStopCapture" class="btn-red" disabled>Parar captura</button>
+    </div>
+
+    <div id="statusText">Status: parado</div>
+  </div>
+
+  <!-- STREAM -->
+  <div class="section">
+    <h2>Stream de Vídeo</h2>
+    <img id="videoStream" src="" alt="Stream do modelo..." />
+  </div>
+
+  <!-- SESSÃO -->
+  <div class="section">
+    <h2>Sessão de Aprendizado</h2>
+
+    <div>
+      <span class="badge">text → gesto completo</span>
+      <span class="badge">word → soletrar letra por letra</span>
+    </div>
+
+    <div class="row">
+      <label>Tipo:</label>
+      <select id="sessionType">
+        <option value="text">text (palavra completa)</option>
+        <option value="word">word (soletrar)</option>
+      </select>
+    </div>
+
+    <div class="row">
+      <label>neutralText:</label><br />
+      <input id="neutralText" value="eu gostar voce" size="40" />
+    </div>
+
+    <div class="row">
+      <label>tokens:</label><br />
+      <input id="tokens" value="eu,gostar,voce" size="40" />
+    </div>
+
+    <div class="row">
+      <label>lettersByToken:</label>
+      <textarea id="lettersByToken">[["e","u"],["g","o","s","t","a","r"],["v","o","c","e"]]</textarea>
+    </div>
+
+    <div class="row">
+      <button id="btnStartSession" class="btn-blue">Iniciar sessão</button>
+      <button id="btnStopSession" class="btn-red" disabled>Finalizar sessão</button>
+    </div>
+
+    <!-- ALVO ATUAL -->
+    <div id="currentTargetBox" class="section" style="background:#0f172a;">
+      <strong>Alvo atual:</strong>
+      <div id="targetWord"></div>
+      <div id="targetLetter"></div>
+    </div>
+
+    <!-- TIMER -->
+    <div id="timerBox" class="section" style="background:#0f172a;">
+      <strong>Tempo necessário (hold):</strong>
+      <div id="timerText">-</div>
+
+      <div id="timerBarWrapper">
+        <div id="timerBar"></div>
+      </div>
+    </div>
+
+    <!-- FEEDBACK -->
+    <div id="feedbackBox" class="section" style="background:#0f172a;">
+      <strong>Feedback:</strong>
+      <div id="feedbackText" class="feedback-wait">Aguardando...</div>
+    </div>
+
+    <!-- DEBUG -->
+    <h3>Debug da Sessão</h3>
+    <pre id="progressBox">Nenhuma sessão iniciada.</pre>
+  </div>
+
+  <!-- RESULTADO FINAL -->
+  <div class="section">
+    <h2>Resultado Final</h2>
+    <pre id="finalResultBox">Aguardando fim da sessão...</pre>
+  </div>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+<script>
+  const $ = (id) => document.getElementById(id);
+  const backend = () => $('backendUrl').value.trim().replace(/\/$/, '');
+  const language = () => $('language').value;
+
+  const videoStream = $('videoStream');
+  const progressBox = $('progressBox');
+  const finalResultBox = $('finalResultBox');
+  const timerBar = $('timerBar');
+  const timerText = $('timerText');
+  const feedbackText = $('feedbackText');
+  const targetWord = $('targetWord');
+  const targetLetter = $('targetLetter');
+
+  let progressInterval = null;
+  let lastCompletedLetters = 0;
+  let lastCompletedWords = 0;
+
+  function setStatus(txt) {
+    $('statusText').textContent = "Status: " + txt;
+  }
+
+  // ---------------- CAPTURA ----------------
+
+  async function startCapture() {
+    const cam = $('cameraIndex').value.trim();
+    if (!cam) return alert("Informe o índice da câmera.");
+
+    const fps = Number($('fps').value.trim()) || 30;
+
+    $('btnStartCapture').disabled = true;
+
+    try {
+      const url = `${backend()}/vision/start?language=${language()}&camera_index=${cam}&target_fps=${fps}`;
+      const resp = await fetch(url, { method: "POST" });
+      if (!resp.ok) throw new Error(await resp.text());
+
+      videoStream.src = `${backend()}/vision/stream?language=${language()}&ts=${Date.now()}`;
+      $('btnStopCapture').disabled = false;
+      setStatus("capturando...");
+
+    } catch (err) {
+      alert("Erro: " + err.message);
+      $('btnStartCapture').disabled = false;
+      setStatus("erro");
+    }
+  }
+
+  async function stopCapture() {
+    try {
+      const url = `${backend()}/vision/stop?language=${language()}`;
+      await fetch(url, { method: "POST" });
+
+      videoStream.src = "";
+      $('btnStopCapture').disabled = true;
+      $('btnStartCapture').disabled = false;
+      setStatus("parado");
+    } catch (err) {
+      alert("Erro ao parar captura: " + err.message);
+    }
+  }
+
+  // ---------------- SESSÃO ----------------
+
+  function parseSessionPayload() {
+    const tokens = $('tokens').value.trim().split(",").map(a => a.trim());
+    const letters = JSON.parse($('lettersByToken').value.trim());
+
+    return {
+      language: language(),
+      type: $('sessionType').value,
+      normalization: {
+        neutralText: $('neutralText').value.trim(),
+        tokens,
+        lengthWords: tokens.length,
+        lengthLetters: letters.flat().length,
+        lettersByToken: letters
+      }
+    };
+  }
+
+  async function startSession() {
+    let payload;
+    try { payload = parseSessionPayload(); }
+    catch (err) { return alert(err.message); }
+
+    $('btnStartSession').disabled = true;
+    $('btnStopSession').disabled = false;
+
+    try {
+      await fetch(`${backend()}/vision/session/start`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      progressBox.textContent = "Sessão iniciada!";
+      feedbackText.textContent = "Faça o primeiro gesto...";
+      startProgressPolling();
+
+    } catch (err) {
+      alert("Erro: " + err.message);
+      $('btnStartSession').disabled = false;
+    }
+  }
+
+  async function stopSession() {
+    stopProgressPolling();
+
+    try {
+      const resp = await fetch(`${backend()}/vision/session/stop?language=${language()}`, {
+        method: "POST"
+      });
+      const data = await resp.json();
+
+      finalResultBox.textContent = JSON.stringify(data, null, 2);
+      $('btnStartSession').disabled = false;
+      $('btnStopSession').disabled = true;
+
+    } catch (err) {
+      alert("Erro: " + err.message);
+    }
+  }
+
+  // ---------------- PROGRESSO ----------------
+
+  function startProgressPolling() {
+    stopProgressPolling();
+    lastCompletedLetters = 0;
+    lastCompletedWords = 0;
+
+    progressInterval = setInterval(async () => {
+      try {
+        const url = `${backend()}/vision/session/progress?language=${language()}`;
+        const resp = await fetch(url);
+
+        if (!resp.ok) return;
+
+        const data = await resp.json();
+        progressBox.textContent = JSON.stringify(data, null, 2);
+
+        // --- Alvo atual ---
+        if (data.type === "text") {
+          targetWord.textContent = "Palavra: " + (data.currentWord || "-");
+          targetLetter.textContent = "";
+        } else {
+          targetWord.textContent = "";
+          targetLetter.textContent = "Letra: " + (data.currentLetter || "-");
+        }
+
+        // --- TIMER ---
+        const required = data.type === "word" ? 2.0 : 1.0;
+        const hold = data.currentHoldTime || 0.0;
+        const remaining = Math.max(0, required - hold);
+
+        timerText.textContent = `${remaining.toFixed(2)}s restantes`;
+        timerBar.style.width = Math.min(100, (hold / required) * 100) + "%";
+
+        // === FEEDBACK DE LETRA ===
+        if (data.type === "word") {
+          if (data.completedLettersCount > lastCompletedLetters) {
+            lastCompletedLetters = data.completedLettersCount;
+            feedbackText.textContent = "🎉 Letra concluída! Continue.";
+            feedbackText.className = "feedback-success";
+          } else {
+            feedbackText.textContent = "Mantenha a letra até validar...";
+            feedbackText.className = "feedback-wait";
+          }
+        }
+
+        // === FEEDBACK DE PALAVRA ===
+        if (data.type === "text") {
+          const wordsDone = data.completedWords.length;
+          if (wordsDone > lastCompletedWords) {
+            lastCompletedWords = wordsDone;
+            feedbackText.textContent = "🎉 Palavra concluída!";
+            feedbackText.className = "feedback-success";
+          } else {
+            feedbackText.textContent = "Faça o gesto completo...";
+            feedbackText.className = "feedback-wait";
+          }
+        }
+
+        if (data.status === "completed") {
+          feedbackText.textContent = "Sessão finalizada! Clique em finalizar.";
+          feedbackText.className = "feedback-success";
+        }
+
+      } catch (err) {
+        console.error("Erro progress:", err);
+      }
+    }, 400);
+  }
+
+  function stopProgressPolling() {
+    if (progressInterval) {
+      clearInterval(progressInterval);
+      progressInterval = null;
+    }
+  }
+
+  // ---------------- EVENTOS ----------------
+  $('btnStartCapture').onclick = startCapture;
+  $('btnStopCapture').onclick = stopCapture;
+
+  $('btnStartSession').onclick = startSession;
+  $('btnStopSession').onclick = stopSession;
+</script>
+
+</body>
+</html>
