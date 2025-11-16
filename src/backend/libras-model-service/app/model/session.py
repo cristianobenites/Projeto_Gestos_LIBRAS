@@ -234,13 +234,17 @@ class RecognitionSession:
     def build_final_result(self) -> Dict:
         """Resultado final consolidado (para o /session/stop)."""
 
+        # -----------------------------------------
+        # MODO TEXT – PALAVRAS COMPLETAS
+        # -----------------------------------------
         if self.type == SessionType.TEXT:
-            # resumo por palavra
             total_time = sum(w["totalTime"] for w in self.recognized_words.values())
+
             avg_conf = (
-                sum(w["avgConfidence"] for w in self.recognized_words.values()) /
-                len(self.recognized_words)
-            ) if self.recognized_words else 0.0
+                sum(w["avgConfidence"] for w in self.recognized_words.values())
+                / len(self.recognized_words)
+                if self.recognized_words else 0.0
+            )
 
             return {
                 "status": self.status,
@@ -256,17 +260,38 @@ class RecognitionSession:
                 },
             }
 
-        # type = WORD (soletração)
-        # Vamos agrupar as letras reconhecidas por palavra
+        # -----------------------------------------
+        # MODO WORD – SOLETRAÇÃO
+        # -----------------------------------------
+
         recognized_by_word: Dict[str, Dict] = {}
+
+        # Segurança: garantir consistência
+        num_tokens = len(self.tokens)
+        num_letter_groups = len(self.letters_by_token)
+
+        # Se houver menos grupos de letras que tokens → completar com listas vazias
+        if num_letter_groups < num_tokens:
+            missing = num_tokens - num_letter_groups
+            self.letters_by_token.extend([[] for _ in range(missing)])
+
+        # Se houver mais → cortar excedente
+        if len(self.letters_by_token) > num_tokens:
+            self.letters_by_token = self.letters_by_token[:num_tokens]
+
         flat_idx = 0
         for word_idx, word in enumerate(self.tokens):
             letters = self.letters_by_token[word_idx]
             n = len(letters)
-            subset = self.recognized_letters[flat_idx:flat_idx + n]
+
+            # segurança: se n ultrapassar o número de letras reconhecidas
+            end_idx = min(flat_idx + n, len(self.recognized_letters))
+            subset = self.recognized_letters[flat_idx:end_idx]
+
             flat_idx += n
 
             letters_list = [s["letter"] for s in subset]
+
             total_time = sum(s["totalTime"] for s in subset)
             avg_conf = (
                 sum(s["avgConfidence"] for s in subset) / len(subset)
@@ -283,7 +308,8 @@ class RecognitionSession:
         total_letters = len(self.letters_sequence)
         total_time_all = sum(s["totalTime"] for s in self.recognized_letters)
         avg_conf_all = (
-            sum(s["avgConfidence"] for s in self.recognized_letters) / len(self.recognized_letters)
+            sum(s["avgConfidence"] for s in self.recognized_letters)
+            / len(self.recognized_letters)
             if self.recognized_letters else 0.0
         )
 
@@ -300,3 +326,4 @@ class RecognitionSession:
                 "avgConfidence": avg_conf_all,
             },
         }
+
