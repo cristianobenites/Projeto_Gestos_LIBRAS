@@ -1,253 +1,306 @@
 # app/model/session.py
 from __future__ import annotations
-
 from dataclasses import dataclass, field
-from typing import List, Dict, Optional, Literal
+from enum import Enum
+from typing import List, Dict, Optional
 import time
 
-from app.common.enums import Language, SessionType
+
+# ---------------- ENUMS ----------------
+
+class SessionStatus(str, Enum):
+    IDLE = "idle"
+    RUNNING = "running"
+    COMPLETED = "completed"
 
 
-TEXT_CONF_THRESHOLD = 0.90
-TEXT_HOLD_SECONDS = 1.0  # tempo mínimo para considerar um gesto de palavra estável
+class SessionType(str, Enum):
+    TEXT = "text"
+    WORD = "word"
 
-WORD_CONF_THRESHOLD = 0.90
-WORD_HOLD_SECONDS = 2.0  # tempo mínimo para considerar uma letra estática estável
 
-# Letras que naturalmente envolvem movimento
-DYNAMIC_LETTERS = set(["h", "j", "k", "w", "x", "y", "z"])
+class Language(str, Enum):
+    PT_BR = "pt-br"
+    EN_US = "en-us"
 
+
+# ---------------- SESSION ----------------
 
 @dataclass
-class RecognitionSession:
+class Session:
     language: Language
     type: SessionType
     tokens: List[str]
     letters_by_token: List[List[str]]
 
-    # estado geral
-    status: Literal["in_progress", "completed"] = "in_progress"
+    status: SessionStatus = SessionStatus.RUNNING
     created_at: float = field(default_factory=time.time)
 
-    # modo text (palavras)
-    current_word_index: int = 0
-    word_hold_start: Optional[float] = None
-    word_conf_buffer: List[float] = field(default_factory=list)
+    letters_sequence: List[str] = field(default_factory=list)
+    current_index: int = 0
+
+    recognized_letters: List[Dict] = field(default_factory=list)
     recognized_words: Dict[str, Dict] = field(default_factory=dict)
 
-    # modo word (soletração)
-    letters_sequence: List[str] = field(default_factory=list)
-    current_letter_index: int = 0
-    letter_hold_start: Optional[float] = None
-    letter_conf_buffer: List[float] = field(default_factory=list)
-    recognized_letters: List[Dict] = field(default_factory=list)
+    current_attempts: int = 0
+    letter_start_ts: Optional[float] = None
+    first_correct_ts: Optional[float] = None
+    hold_start_ts: Optional[float] = None
+    current_hold_time: float = 0.0
 
-    # última predição observada
-    last_prediction: Optional[Dict] = None
+    confidence_accum: float = 0.0
+    confidence_count: int = 0
+
+    last_pred_label: Optional[str] = None
+    last_pred_confidence: float = 0.0
+
+    conf_threshold: float = 0.9
+    required_hold_word: float = 2.0
+    required_hold_text: float = 1.0
 
     def __post_init__(self):
-        if self.type == SessionType.TEXT:
-            # Nada especial além de garantir que existam tokens
-            if not self.tokens:
-                self.status = "completed"
-        elif self.type == SessionType.WORD:
-            # Flatten das letras em uma sequência única
-            flat = []
-            for group in self.letters_by_token:
-                flat.extend(group)
-            self.letters_sequence = flat
-            if not self.letters_sequence:
-                self.status = "completed"
+        # 🔹 Normaliza tudo para minúsculo
+        self.tokens = [t.lower() for t in self.tokens]
+        self.letters_by_token = [
+            [l.lower() for l in group] for group in self.letters_by_token
+        ]
 
-    # ------------- Atualização da sessão com uma nova predição -------------
-
-    def update_with_prediction(self, pred: Optional[Dict]) -> None:
-        """Atualiza o estado da sessão com base na última predição do modelo."""
-        if self.status == "completed":
-            self.last_prediction = pred
-            return
-
-        if pred is None:
-            # Sem predição = nada para atualizar, apenas registramos
-            self.last_prediction = None
-            return
-
-        self.last_prediction = pred
-        label = str(pred.get("label", "")).lower()
-        conf = float(pred.get("confidence", 0.0))
-        ts = float(pred.get("timestamp", time.time()))
-
-        if self.type == SessionType.TEXT:
-            self._update_text_mode(label, conf, ts)
-        elif self.type == SessionType.WORD:
-            self._update_word_mode(label, conf, ts)
-
-    # ------------- Modo TEXT: palavras completas -------------
-
-    def _update_text_mode(self, label: str, conf: float, ts: float) -> None:
-        if self.current_word_index >= len(self.tokens):
-            self.status = "completed"
-            return
-
-        target_word = self.tokens[self.current_word_index].lower()
-
-        if label == target_word and conf >= TEXT_CONF_THRESHOLD:
-            # Começa a contar tempo se ainda não começou
-            if self.word_hold_start is None:
-                self.word_hold_start = ts
-                self.word_conf_buffer = [conf]
-            else:
-                self.word_conf_buffer.append(conf)
-
-            duration = ts - self.word_hold_start
-            avg_conf = sum(self.word_conf_buffer) / len(self.word_conf_buffer)
-
-            if duration >= TEXT_HOLD_SECONDS and avg_conf >= TEXT_CONF_THRESHOLD:
-                # Palavra concluída
-                self.recognized_words[target_word] = {
-                    "word": target_word,
-                    "totalTime": duration,
-                    "avgConfidence": avg_conf,
-                    "framesCount": len(self.word_conf_buffer),
-                }
-                # Próxima palavra
-                self.current_word_index += 1
-                self.word_hold_start = None
-                self.word_conf_buffer = []
-
-                if self.current_word_index >= len(self.tokens):
-                    self.status = "completed"
+        if self.type == SessionType.WORD:
+            self.letters_sequence = [
+                l for group in self.letters_by_token for l in group
+            ]
         else:
-            # Predição diferente da palavra alvo => reset da contagem
-            self.word_hold_start = None
-            self.word_conf_buffer = []
+            self.letters_sequence = []
 
-    # ------------- Modo WORD: soletração -------------
+        self.letter_start_ts = time.time()
 
-    def _update_word_mode(self, label: str, conf: float, ts: float) -> None:
-        if self.current_letter_index >= len(self.letters_sequence):
-            self.status = "completed"
+    # ---------------------------------------------------------------------
+    # PREDIÇÃO VINDO DO VisionService
+    # ---------------------------------------------------------------------
+    def handle_prediction(self, label: Optional[str], confidence: float, ts: Optional[float] = None):
+        if self.status != SessionStatus.RUNNING:
             return
 
-        target_letter = self.letters_sequence[self.current_letter_index].lower()
-        is_dynamic = target_letter in DYNAMIC_LETTERS
+        # Se não tem mão → apenas reseta hold e espera
+        if label is None:
+            self._reset_hold_only()
+            return
 
-        if label == target_letter and conf >= WORD_CONF_THRESHOLD:
-            if self.letter_hold_start is None:
-                self.letter_hold_start = ts
-                self.letter_conf_buffer = [conf]
-            else:
-                self.letter_conf_buffer.append(conf)
+        # 🔹 Normaliza label para minúsculo
+        label = label.lower()
 
-            duration = ts - self.letter_hold_start
-            avg_conf = sum(self.letter_conf_buffer) / len(self.letter_conf_buffer)
+        if ts is None:
+            ts = time.time()
 
-            if duration >= WORD_HOLD_SECONDS and avg_conf >= WORD_CONF_THRESHOLD:
-                # Letra concluída
-                self.recognized_letters.append(
-                    {
-                        "letter": target_letter,
-                        "globalIndex": self.current_letter_index,
-                        "totalTime": duration,
-                        "avgConfidence": avg_conf,
-                        "framesCount": len(self.letter_conf_buffer),
-                    }
-                )
-                self.current_letter_index += 1
-                self.letter_hold_start = None
-                self.letter_conf_buffer = []
+        self.last_pred_label = label
+        self.last_pred_confidence = confidence
 
-                if self.current_letter_index >= len(self.letters_sequence):
-                    self.status = "completed"
-
+        if self.type == SessionType.WORD:
+            self._handle_word_prediction(label, confidence, ts)
         else:
-            # Se não é uma letra dinâmica, reset na mudança
-            # Para letras dinâmicas (H,J,K,W,X,Y,Z) não zeramos o tempo,
-            # permitindo movimentos com pequenas variações de predição.
-            if not is_dynamic:
-                self.letter_hold_start = None
-                self.letter_conf_buffer = []
+            self._handle_text_prediction(label, confidence, ts)
 
-    # ------------- Representações para resposta -------------
+    # ---------------------------------------------------------------------
+    # WORD MODE — cada letra isolada
+    # ---------------------------------------------------------------------
+    def _handle_word_prediction(self, label: str, confidence: float, ts: float):
+        if self.current_index >= len(self.letters_sequence):
+            self.status = SessionStatus.COMPLETED
+            return
 
-    def build_progress_payload(self) -> Dict:
-        """Retorna um snapshot do progresso atual da sessão."""
+        target = self.letters_sequence[self.current_index]
+
+        # Pred errado
+        if label.lower() != target.lower() or confidence < self.conf_threshold:
+            if self.last_pred_label != label:
+                self.current_attempts += 1
+            self._reset_hold_only()
+            return
+
+        # Primeira vez que acertou
+        if self.first_correct_ts is None:
+            self.first_correct_ts = ts
+
+        # Começou hold
+        if self.hold_start_ts is None:
+            self.hold_start_ts = ts
+            self.current_hold_time = 0.0
+            self.confidence_accum = 0.0
+            self.confidence_count = 0
+
+        # Atualiza hold
+        self.current_hold_time = ts - self.hold_start_ts
+        self.confidence_accum += confidence
+        self.confidence_count += 1
+
+        # Concluiu letra
+        if self.current_hold_time >= self.required_hold_word:
+            reaction_time = self.first_correct_ts - self.letter_start_ts
+            avg_conf = self.confidence_accum / max(1, self.confidence_count)
+            total_time = ts - self.letter_start_ts
+
+            self.recognized_letters.append({
+                "letter": target,
+                "attempts": self.current_attempts,
+                "reactionTime": reaction_time,
+                "holdTime": self.current_hold_time,
+                "totalTime": total_time,
+                "avgConfidence": avg_conf,
+            })
+
+            # Avança letra
+            self.current_index += 1
+            self._reset_for_next_target(ts)
+
+            if self.current_index >= len(self.letters_sequence):
+                self.status = SessionStatus.COMPLETED
+
+    # ---------------------------------------------------------------------
+    # TEXT MODE — palavra inteira como gesto
+    # ---------------------------------------------------------------------
+    def _handle_text_prediction(self, label: str, confidence: float, ts: float):
+        if self.current_index >= len(self.tokens):
+            self.status = SessionStatus.COMPLETED
+            return
+
+        target_word = self.tokens[self.current_index]
+
+        if label.lower() != target_word.lower() or confidence < self.conf_threshold:
+            if self.last_pred_label != label:
+                self.current_attempts += 1
+            self._reset_hold_only()
+            return
+
+        if self.first_correct_ts is None:
+            self.first_correct_ts = ts
+
+        if self.hold_start_ts is None:
+            self.hold_start_ts = ts
+            self.current_hold_time = 0.0
+            self.confidence_accum = 0.0
+            self.confidence_count = 0
+
+        self.current_hold_time = ts - self.hold_start_ts
+        self.confidence_accum += confidence
+        self.confidence_count += 1
+
+        if self.current_hold_time >= self.required_hold_text:
+            reaction_time = self.first_correct_ts - self.letter_start_ts
+            avg_conf = self.confidence_accum / max(1, self.confidence_count)
+            total_time = ts - self.letter_start_ts
+
+            self.recognized_words[target_word] = {
+                "letters": self.letters_by_token[self.current_index],
+                "attempts": self.current_attempts,
+                "reactionTime": reaction_time,
+                "holdTime": self.current_hold_time,
+                "totalTime": total_time,
+                "avgConfidence": avg_conf,
+            }
+
+            self.current_index += 1
+            self._reset_for_next_target(ts)
+
+            if self.current_index >= len(self.tokens):
+                self.status = SessionStatus.COMPLETED
+
+    # ---------------------------------------------------------------------
+    # HELPERS
+    # ---------------------------------------------------------------------
+    def _reset_hold_only(self):
+        self.hold_start_ts = None
+        self.current_hold_time = 0.0
+        self.confidence_accum = 0.0
+        self.confidence_count = 0
+
+    def _reset_for_next_target(self, ts: float):
+        self.current_attempts = 0
+        self.letter_start_ts = ts
+        self.first_correct_ts = None
+        self.hold_start_ts = None
+        self.current_hold_time = 0.0
+        self.confidence_accum = 0.0
+        self.confidence_count = 0
+
+    # ---------------------------------------------------------------------
+    # PROGRESS SNAPSHOT
+    # ---------------------------------------------------------------------
+    def build_progress(self) -> Dict:
         base = {
+            "status": self.status.value,
             "language": self.language.value,
             "type": self.type.value,
-            "status": self.status,
-            "createdAt": self.created_at,
-            "lastPrediction": self.last_prediction,
+            "lastPredictedLabel": self.last_pred_label,
+            "lastPredictedConfidence": self.last_pred_confidence,
         }
 
-        if self.type == SessionType.TEXT:
-            current_word = (
-                self.tokens[self.current_word_index]
-                if self.current_word_index < len(self.tokens)
-                else None
-            )
-            hold_time = 0.0
-            avg_conf = 0.0
-            if self.word_hold_start is not None and self.word_conf_buffer:
-                now = time.time()
-                hold_time = now - self.word_hold_start
-                avg_conf = sum(self.word_conf_buffer) / len(self.word_conf_buffer)
-
-            base.update(
-                {
-                    "mode": "text",
-                    "currentWord": current_word,
-                    "currentWordIndex": self.current_word_index,
-                    "totalWords": len(self.tokens),
-                    "completedWords": list(self.recognized_words.keys()),
-                    "currentHoldTime": hold_time,
-                    "currentAvgConfidence": avg_conf,
-                }
-            )
-        else:
+        if self.type == SessionType.WORD:
             current_letter = (
-                self.letters_sequence[self.current_letter_index]
-                if self.current_letter_index < len(self.letters_sequence)
+                self.letters_sequence[self.current_index]
+                if self.current_index < len(self.letters_sequence)
                 else None
             )
-            hold_time = 0.0
-            avg_conf = 0.0
-            if self.letter_hold_start is not None and self.letter_conf_buffer:
-                now = time.time()
-                hold_time = now - self.letter_hold_start
-                avg_conf = sum(self.letter_conf_buffer) / len(self.letter_conf_buffer)
 
-            base.update(
-                {
-                    "mode": "word",
-                    "currentLetter": current_letter,
-                    "currentLetterIndex": self.current_letter_index,
-                    "totalLetters": len(self.letters_sequence),
-                    "completedLettersCount": len(self.recognized_letters),
-                    "currentHoldTime": hold_time,
-                    "currentAvgConfidence": avg_conf,
-                }
+            label_norm = (self.last_pred_label or "").lower()
+            target_norm = (current_letter or "").lower()
+
+            is_correct = (
+                label_norm == target_norm
+                and self.last_pred_confidence >= self.conf_threshold
             )
+
+            base.update({
+                "currentLetter": current_letter,
+                "currentIndex": self.current_index,
+                "currentHoldTime": self.current_hold_time,
+                "requiredHoldTime": self.required_hold_word,
+                "isCorrect": is_correct,
+                "attempts": self.current_attempts,
+                "completedLettersCount": len(self.recognized_letters),
+                "totalLetters": len(self.letters_sequence),
+            })
+
+        else:
+            current_word = (
+                self.tokens[self.current_index]
+                if self.current_index < len(self.tokens)
+                else None
+            )
+
+            label_norm = (self.last_pred_label or "").lower()
+            target_norm = (current_word or "").lower()
+
+            is_correct = (
+                label_norm == target_norm
+                and self.last_pred_confidence >= self.conf_threshold
+            )
+
+            base.update({
+                "currentWord": current_word,
+                "currentIndex": self.current_index,
+                "currentHoldTime": self.current_hold_time,
+                "requiredHoldTime": self.required_hold_text,
+                "isCorrect": is_correct,
+                "attempts": self.current_attempts,
+                "completedWords": list(self.recognized_words.keys()),
+                "totalWords": len(self.tokens),
+            })
 
         return base
 
+    # ---------------------------------------------------------------------
+    # FINAL RESULT
+    # ---------------------------------------------------------------------
     def build_final_result(self) -> Dict:
-        """Resultado final consolidado (para o /session/stop)."""
-
-        # -----------------------------------------
-        # MODO TEXT – PALAVRAS COMPLETAS
-        # -----------------------------------------
         if self.type == SessionType.TEXT:
             total_time = sum(w["totalTime"] for w in self.recognized_words.values())
-
             avg_conf = (
                 sum(w["avgConfidence"] for w in self.recognized_words.values())
-                / len(self.recognized_words)
-                if self.recognized_words else 0.0
+                / max(1, len(self.recognized_words))
             )
 
             return {
-                "status": self.status,
+                "status": self.status.value,
                 "language": self.language.value,
                 "type": self.type.value,
                 "tokens": self.tokens,
@@ -260,42 +313,23 @@ class RecognitionSession:
                 },
             }
 
-        # -----------------------------------------
-        # MODO WORD – SOLETRAÇÃO
-        # -----------------------------------------
-
+        # WORD MODE RESULT
         recognized_by_word: Dict[str, Dict] = {}
-
-        # Segurança: garantir consistência
-        num_tokens = len(self.tokens)
-        num_letter_groups = len(self.letters_by_token)
-
-        # Se houver menos grupos de letras que tokens → completar com listas vazias
-        if num_letter_groups < num_tokens:
-            missing = num_tokens - num_letter_groups
-            self.letters_by_token.extend([[] for _ in range(missing)])
-
-        # Se houver mais → cortar excedente
-        if len(self.letters_by_token) > num_tokens:
-            self.letters_by_token = self.letters_by_token[:num_tokens]
-
         flat_idx = 0
+
         for word_idx, word in enumerate(self.tokens):
             letters = self.letters_by_token[word_idx]
             n = len(letters)
 
-            # segurança: se n ultrapassar o número de letras reconhecidas
             end_idx = min(flat_idx + n, len(self.recognized_letters))
             subset = self.recognized_letters[flat_idx:end_idx]
-
             flat_idx += n
 
             letters_list = [s["letter"] for s in subset]
 
             total_time = sum(s["totalTime"] for s in subset)
             avg_conf = (
-                sum(s["avgConfidence"] for s in subset) / len(subset)
-                if subset else 0.0
+                sum(s["avgConfidence"] for s in subset) / max(1, len(subset))
             )
 
             recognized_by_word[word] = {
@@ -309,12 +343,11 @@ class RecognitionSession:
         total_time_all = sum(s["totalTime"] for s in self.recognized_letters)
         avg_conf_all = (
             sum(s["avgConfidence"] for s in self.recognized_letters)
-            / len(self.recognized_letters)
-            if self.recognized_letters else 0.0
+            / max(1, len(self.recognized_letters))
         )
 
         return {
-            "status": self.status,
+            "status": self.status.value,
             "language": self.language.value,
             "type": self.type.value,
             "tokens": self.tokens,
@@ -326,4 +359,3 @@ class RecognitionSession:
                 "avgConfidence": avg_conf_all,
             },
         }
-

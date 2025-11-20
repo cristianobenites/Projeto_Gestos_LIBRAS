@@ -155,7 +155,7 @@
       </select>
 
       <label>Câmera:</label>
-      <input id="cameraIndex" type="number" placeholder="0" style="width:80px;" />
+      <select id="cameraSelect" style="width:260px;"></select>
 
       <label>FPS:</label>
       <input id="fps" type="number" value="30" style="width:80px;" />
@@ -272,22 +272,48 @@
     $('statusText').textContent = "Status: " + txt;
   }
 
+  // ---------------- CARREGA CÂMERAS ----------------
+
+  async function loadCameras() {
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const videoDevices = devices.filter(d => d.kind === "videoinput");
+
+      const select = $('cameraSelect');
+      select.innerHTML = "";
+
+      videoDevices.forEach((cam, index) => {
+        const option = document.createElement("option");
+        option.value = index; 
+        option.textContent = cam.label || `Câmera ${index}`;
+        select.appendChild(option);
+      });
+
+    } catch (error) {
+      console.error("Erro ao listar câmeras", error);
+      alert("Não foi possível acessar a lista de câmeras.");
+    }
+  }
+
+  window.onload = loadCameras;
+
   // ---------------- CAPTURA ----------------
 
   async function startCapture() {
-    const cam = $('cameraIndex').value.trim();
-    if (!cam) return alert("Informe o índice da câmera.");
-
+    const cam = $('cameraSelect').value;
     const fps = Number($('fps').value.trim()) || 30;
 
     $('btnStartCapture').disabled = true;
 
     try {
-      const url = `${backend()}/vision/start?language=${language()}&camera_index=${cam}&target_fps=${fps}`;
+      const url =
+        `${backend()}/vision/start?language=${language()}&camera_index=${cam}&target_fps=${fps}`;
       const resp = await fetch(url, { method: "POST" });
       if (!resp.ok) throw new Error(await resp.text());
 
-      videoStream.src = `${backend()}/vision/stream?language=${language()}&ts=${Date.now()}`;
+      videoStream.src =
+        `${backend()}/vision/stream?language=${language()}&ts=${Date.now()}`;
+
       $('btnStopCapture').disabled = false;
       setStatus("capturando...");
 
@@ -360,9 +386,11 @@
     stopProgressPolling();
 
     try {
-      const resp = await fetch(`${backend()}/vision/session/stop?language=${language()}`, {
-        method: "POST"
-      });
+      const resp =
+        await fetch(`${backend()}/vision/session/stop?language=${language()}`, {
+          method: "POST",
+        });
+
       const data = await resp.json();
 
       finalResultBox.textContent = JSON.stringify(data, null, 2);
@@ -383,7 +411,8 @@
 
     progressInterval = setInterval(async () => {
       try {
-        const url = `${backend()}/vision/session/progress?language=${language()}`;
+        const url =
+          `${backend()}/vision/session/progress?language=${language()}`;
         const resp = await fetch(url);
 
         if (!resp.ok) return;
@@ -391,7 +420,6 @@
         const data = await resp.json();
         progressBox.textContent = JSON.stringify(data, null, 2);
 
-        // --- Alvo atual ---
         if (data.type === "text") {
           targetWord.textContent = "Palavra: " + (data.currentWord || "-");
           targetLetter.textContent = "";
@@ -400,33 +428,35 @@
           targetLetter.textContent = "Letra: " + (data.currentLetter || "-");
         }
 
-        // --- TIMER ---
-        const required = data.type === "word" ? 2.0 : 1.0;
+        const required = data.requiredHoldTime;
         const hold = data.currentHoldTime || 0.0;
         const remaining = Math.max(0, required - hold);
 
         timerText.textContent = `${remaining.toFixed(2)}s restantes`;
         timerBar.style.width = Math.min(100, (hold / required) * 100) + "%";
 
-        // === FEEDBACK DE LETRA ===
         if (data.type === "word") {
           if (data.completedLettersCount > lastCompletedLetters) {
             lastCompletedLetters = data.completedLettersCount;
             feedbackText.textContent = "🎉 Letra concluída! Continue.";
             feedbackText.className = "feedback-success";
+          } else if (!data.isCorrect) {
+            feedbackText.textContent = `❌ Errado: você fez "${data.lastPredictedLabel}".`;
+            feedbackText.className = "feedback-wait";
           } else {
             feedbackText.textContent = "Mantenha a letra até validar...";
             feedbackText.className = "feedback-wait";
           }
         }
 
-        // === FEEDBACK DE PALAVRA ===
         if (data.type === "text") {
-          const wordsDone = data.completedWords.length;
-          if (wordsDone > lastCompletedWords) {
-            lastCompletedWords = wordsDone;
+          if (data.completedWords.length > lastCompletedWords) {
+            lastCompletedWords = data.completedWords.length;
             feedbackText.textContent = "🎉 Palavra concluída!";
             feedbackText.className = "feedback-success";
+          } else if (!data.isCorrect) {
+            feedbackText.textContent = `❌ Gesto errado: "${data.lastPredictedLabel}".`;
+            feedbackText.className = "feedback-wait";
           } else {
             feedbackText.textContent = "Faça o gesto completo...";
             feedbackText.className = "feedback-wait";
@@ -434,7 +464,8 @@
         }
 
         if (data.status === "completed") {
-          feedbackText.textContent = "Sessão finalizada! Clique em finalizar.";
+          feedbackText.textContent =
+            "Sessão finalizada! Clique em finalizar.";
           feedbackText.className = "feedback-success";
         }
 
