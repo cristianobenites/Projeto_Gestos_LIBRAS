@@ -1,5 +1,7 @@
 package com.libras.librasintegrationservice.controller
 
+import com.libras.librasintegrationservice.domain.entity.IntegrationSession
+import com.libras.librasintegrationservice.domain.repository.IntegrationSessionRepository
 import com.libras.librasintegrationservice.dto.IntegratedTranslateRequest
 import com.libras.librasintegrationservice.dto.IntegratedTranslateResponse
 import com.libras.librasintegrationservice.dto.ModelStartSessionRequest
@@ -7,12 +9,14 @@ import com.libras.librasintegrationservice.service.IntegrationService
 import com.libras.librasintegrationservice.service.ModelClient
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
+import java.time.OffsetDateTime
 
 @RestController
 @RequestMapping("/api/v1/integration")
 class IntegrationController(
     private val integrationService: IntegrationService,
-    private val modelClient: ModelClient
+    private val modelClient: ModelClient,
+    private val sessionRepository: IntegrationSessionRepository
 ) {
 
     @PostMapping("/translate")
@@ -29,6 +33,14 @@ class IntegrationController(
     ): ResponseEntity<Any> {
 
         val chatbotResult = integrationService.normalizeOnly(req)
+
+        sessionRepository.save(
+            IntegrationSession(
+                language = req.language,
+                type = req.type,  // "text" ou "letter"
+                startedAt = java.time.OffsetDateTime.now()
+            )
+        )
 
         val modelRequest = ModelStartSessionRequest(
             language = req.language,
@@ -61,6 +73,14 @@ class IntegrationController(
     fun stopSession(
         @RequestParam language: String
     ): ResponseEntity<Map<String, Any>> {
+
+        val lastSession = sessionRepository
+            .findFirstByLanguageOrderByStartedAtDesc(language)
+
+        if (lastSession != null && lastSession.endedAt == null) {
+            val updated = lastSession.copy(endedAt = OffsetDateTime.now())
+            sessionRepository.save(updated)
+        }
         val result = modelClient.stopSession(language)
         return ResponseEntity.ok(result)
     }
