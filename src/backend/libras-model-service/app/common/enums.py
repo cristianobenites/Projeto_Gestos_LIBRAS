@@ -9,4 +9,4 @@ class Language(str, Enum):
 
 class SessionType(str, Enum):
     TEXT = "text"
-    WORD = "word"
+    LETTER = "letter"

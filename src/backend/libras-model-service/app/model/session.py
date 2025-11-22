@@ -16,7 +16,7 @@ class SessionStatus(str, Enum):
 
 class SessionType(str, Enum):
     TEXT = "text"
-    WORD = "word"
+    LETTER = "letter"
 
 
 class Language(str, Enum):
@@ -65,7 +65,7 @@ class Session:
             [l.lower() for l in group] for group in self.letters_by_token
         ]
 
-        if self.type == SessionType.WORD:
+        if self.type == SessionType.LETTER:
             self.letters_sequence = [
                 l for group in self.letters_by_token for l in group
             ]
@@ -95,7 +95,7 @@ class Session:
         self.last_pred_label = label
         self.last_pred_confidence = confidence
 
-        if self.type == SessionType.WORD:
+        if self.type == SessionType.LETTER:
             self._handle_word_prediction(label, confidence, ts)
         else:
             self._handle_text_prediction(label, confidence, ts)
@@ -234,7 +234,7 @@ class Session:
             "lastPredictedConfidence": self.last_pred_confidence,
         }
 
-        if self.type == SessionType.WORD:
+        if self.type == SessionType.LETTER:
             current_letter = (
                 self.letters_sequence[self.current_index]
                 if self.current_index < len(self.letters_sequence)
@@ -317,7 +317,7 @@ class Session:
         recognized_by_word: Dict[str, Dict] = {}
         flat_idx = 0
 
-        for word_idx, word in enumerate(self.tokens):
+        for word_idx, letter in enumerate(self.tokens):
             letters = self.letters_by_token[word_idx]
             n = len(letters)
 
@@ -332,7 +332,7 @@ class Session:
                 sum(s["avgConfidence"] for s in subset) / max(1, len(subset))
             )
 
-            recognized_by_word[word] = {
+            recognized_by_word[letter] = {
                 "letters": letters_list,
                 "lettersMetrics": subset,
                 "totalTime": total_time,

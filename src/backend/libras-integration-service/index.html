@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8" />
+    <title>Libras Integration – Painel Completo</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #38bdf8;
+            margin-bottom: 30px;
+        }
+
+        .section {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        input, select, textarea, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border-radius: 6px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            color: #e2e8f0;
+            font-size: 14px;
+        }
+
+        button {
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            opacity: 0.8;
+        }
+
+        .btn-green { background: #10b981; border-color: #10b981; }
+        .btn-red   { background: #ef4444; border-color: #ef4444; }
+        .btn-blue  { background: #3b82f6; border-color: #3b82f6; }
+
+        pre {
+            background: #0f172a;
+            padding: 10px;
+            border-radius: 10px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-size: 13px;
+        }
+
+        .imgPreview {
+            max-width: 150px;
+            margin: 8px;
+            border-radius: 10px;
+            border: 2px solid #334155;
+        }
+
+        #timerBarWrapper {
+            width: 100%;
+            height: 8px;
+            background: #334155;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 6px;
+        }
+
+        #timerBar {
+            width: 0%;
+            height: 100%;
+            background: #3b82f6;
+            transition: width 0.2s;
+        }
+
+        .feedback-success {
+            color: #10b981;
+            font-weight: bold;
+        }
+
+        .feedback-wait {
+            color: #fbbf24;
+            font-weight: bold;
+        }
+
+        .feedback-error {
+            color: #ef4444;
+            font-weight: bold;
+        }
+
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>Libras Integration – Teste Completo</h1>
+
+    <!-- CONFIG -->
+    <div class="section">
+        <h2>Configuração da API</h2>
+
+        <label>Integration URL</label>
+        <input id="apiUrl" value="http://localhost:9090/api/v1/integration">
+
+        <label>Linguagem</label>
+        <select id="language">
+            <option value="pt-br">pt-br</option>
+            <option value="en-us">en-us</option>
+        </select>
+
+        <label>Tipo</label>
+        <select id="type">
+            <option value="text">text</option>
+            <option value="letter">letter</option>
+        </select>
+    </div>
+
+    <!-- NORMALIZAÇÃO -->
+    <div class="section">
+        <h2>Normalização + Bucket (translate)</h2>
+
+        <label>Mensagem</label>
+        <textarea id="message" rows="3"></textarea>
+
+        <button class="btn-blue" onclick="translate()">Traduzir + Resolver Mídia</button>
+
+        <h3>Resultado:</h3>
+        <pre id="translateOutput">Aguardando...</pre>
+
+        <h3>Imagens:</h3>
+        <div id="imagesContainer"></div>
+    </div>
+
+    <!-- SESSÃO -->
+    <div class="section">
+        <h2>Validação em Tempo Real (Modelo)</h2>
+
+        <button onclick="startSession()" class="btn-green">Iniciar Sessão</button>
+        <button onclick="stopSession()" class="btn-red">Parar Sessão</button>
+
+        <h3>Alvo Atual:</h3>
+        <div id="currentTarget">-</div>
+
+        <h3>Feedback:</h3>
+        <div id="feedback" class="feedback-wait">Aguardando...</div>
+
+        <h3>Hold:</h3>
+        <div id="timerBarWrapper"><div id="timerBar"></div></div>
+        <div id="timerText">0s</div>
+
+        <h3>Debug:</h3>
+        <pre id="progressOutput">Aguardando...</pre>
+    </div>
+
+</div>
+
+<script>
+    const $ = id => document.getElementById(id);
+
+    let pollInterval = null;
+
+    //-------------------------------------------------------
+    // 1) TRANSLATE
+    //-------------------------------------------------------
+    async function translate() {
+        const payload = {
+            language: $("language").value,
+            type: $("type").value,
+            message: $("message").value
+        };
+
+        $("translateOutput").innerText = "Enviando...";
+
+        const resp = await fetch(`${$("apiUrl").value}/translate`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await resp.json();
+        $("translateOutput").innerText = JSON.stringify(data, null, 2);
+
+        renderImagesFromBucket(data.bucket.items || []);
+    }
+
+    function renderImagesFromBucket(items) {
+        const div = $("imagesContainer");
+        div.innerHTML = "";
+
+        items.forEach(it => {
+            if (!it.data) return;
+            const img = document.createElement("img");
+            img.className = "imgPreview";
+            img.src = `data:${it.mediaType};base64,${it.data}`;
+            div.appendChild(img);
+        });
+    }
+
+    //-------------------------------------------------------
+    // 2) SESSION START
+    //-------------------------------------------------------
+    async function startSession() {
+        const payload = {
+            language: $("language").value,
+            type: $("type").value,
+            message: $("message").value
+        };
+
+        const resp = await fetch(`${$("apiUrl").value}/session/start`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+        $("progressOutput").innerText = JSON.stringify(await resp.json(), null, 2);
+
+        startPolling();
+    }
+
+    //-------------------------------------------------------
+    // 3) POLLING DO PROGRESS
+    //-------------------------------------------------------
+    function startPolling() {
+        stopPolling();
+
+        pollInterval = setInterval(async () => {
+            const lang = $("language").value;
+            const resp = await fetch(`${$("apiUrl").value}/session/progress?language=${lang}`);
+
+            if (!resp.ok) return;
+
+            const data = await resp.json();
+            $("progressOutput").innerText = JSON.stringify(data, null, 2);
+
+            $("currentTarget").innerText = data.currentLetter || data.currentWord || "-";
+
+            if (data.isCorrect)
+                $("feedback").innerText = "✔ Correto!";
+            else
+                $("feedback").innerText = "❌ Errado: " + (data.lastPredictedLabel || "?");
+
+            const required = data.requiredHoldTime || 1;
+            const hold = data.currentHoldTime || 0;
+
+            $("timerText").innerText = hold.toFixed(2) + "s";
+            $("timerBar").style.width = Math.min(100, (hold / required) * 100) + "%";
+
+        }, 300);
+    }
+
+    function stopPolling() {
+        if (pollInterval) clearInterval(pollInterval);
+    }
+
+    //-------------------------------------------------------
+    // 4) SESSION STOP
+    //-------------------------------------------------------
+    async function stopSession() {
+        const lang = $("language").value;
+
+        stopPolling();
+
+        const resp = await fetch(`${$("apiUrl").value}/session/stop?language=${lang}`, {
+            method: "POST"
+        });
+
+        $("progressOutput").innerText =
+            "Sessão finalizada:\n" + JSON.stringify(await resp.json(), null, 2);
+
+        $("feedback").innerText = "Sessão encerrada.";
+    }
+
+</script>
+
+</body>
+</html>

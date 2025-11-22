@@ -12,21 +12,28 @@ import java.util.Base64
 
 @Service
 class ResolveMediaService(
-    private val repo: MediaRepository,
+    private val mediaRepository: MediaRepository,
     @param:Value("\${assets.gcs.bucket}") private val bucket: String,
     @param:Value("\${assets.try-extensions:png,jpg,jpeg,webp,gif,mp4,webm}") private val tryExtensionsProp: String
 ) {
 
     private val tryExtensions: List<String> =
-        tryExtensionsProp.split(",").map { it.trim().lowercase() }.filter { it.isNotEmpty() }
+        tryExtensionsProp.split(",")
+            .map { it.trim().lowercase() }
+            .filter { it.isNotEmpty() }
 
     fun resolve(payload: IncomingPayload): ResolveResponse {
-        val lang = normalizeLang(payload.langage)
-        val type = payload.type.lowercase()
-        val strategy = when (type) {
-            "text" -> Strategy.WORDS
-            "letter" -> Strategy.LETTERS
-            else -> throw BadRequestException("type inválido: $type (use 'text' ou 'letter').")
+        val lang = normalizeLang(payload.language)
+
+        val resolveType = when (payload.type.lowercase()) {
+            "text" -> ResolveType.TEXT
+            "letter" -> ResolveType.LETTER
+            else -> throw BadRequestException("type inválido: ${payload.type} (use 'text' ou 'letter').")
+        }
+
+        val strategy = when (resolveType) {
+            ResolveType.TEXT -> Strategy.WORDS
+            ResolveType.LETTER -> Strategy.LETTERS
         }
 
         val basePath = when (strategy) {
@@ -34,22 +41,35 @@ class ResolveMediaService(
             Strategy.LETTERS -> "$lang/letters"
         }
 
-        // ---- 1) construir requests mantendo o agrupamento por palavra ----
-        // guardamos o índice da palavra para reconstruir a hierarquia no response
-        data class IndexedReq(val wordIndex: Int, val req: ResolvedRequest)
+        data class Req(
+            val wordIndex: Int,
+            val kind: Kind,
+            val token: String,
+            val letters: List<String>
+        )
 
-        val indexedRequests: List<IndexedReq> = when (strategy) {
-            Strategy.WORDS -> payload.normalization.lettersByToken.mapIndexed { wIdx, letters ->
-                val token = normalizeToken(letters.joinToString(""))
-                IndexedReq(wIdx, ResolvedRequest(kind = Kind.word, token = token, letters = letters))
+        val requests: List<Req> = when (strategy) {
+            Strategy.WORDS -> {
+                payload.normalization.lettersByToken.mapIndexed { wIdx, letters ->
+                    val token = normalizeToken(letters.joinToString(""))
+                    Req(
+                        wordIndex = wIdx,
+                        kind = Kind.word,
+                        token = token,
+                        letters = letters
+                    )
+                }
             }
+
             Strategy.LETTERS -> {
-                val list = mutableListOf<IndexedReq>()
+                val list = mutableListOf<Req>()
                 payload.normalization.lettersByToken.forEachIndexed { wIdx, letters ->
-                    letters.forEach { l ->
-                        list += IndexedReq(
-                            wIdx,
-                            ResolvedRequest(kind = Kind.letter, token = normalizeToken(l), letters = listOf(l))
+                    letters.forEach { ch ->
+                        list += Req(
+                            wordIndex = wIdx,
+                            kind = Kind.letter,
+                            token = normalizeToken(ch),
+                            letters = listOf(ch)
                         )
                     }
                 }
@@ -57,138 +77,146 @@ class ResolveMediaService(
             }
         }
 
-        // ---- 2) buscar objetos no GCS (tentando minúsculo e maiúsculo) ----
-        val found = mutableListOf<FoundItem>() // mantemos a qual palavra pertence
-        val missing = mutableListOf<String>()
+        val items = mutableListOf<ItemResult>()
+        val missingTokens = mutableListOf<String>()
 
-        for (ir in indexedRequests) {
-            val objectBase = "$basePath/${ir.req.token}"
-            var hit: RepoHit? = null
+        val wordLettersMap: MutableMap<Int, MutableList<WordLetter>> = mutableMapOf()
 
-            for (ext in tryExtensions) {
-                val candidateLower = "$objectBase.$ext".lowercase()
-                val candidateUpper = "$objectBase.$ext".uppercase()
-                val gotLower = repo.getObject(bucket, candidateLower)
-                val gotUpper = if (gotLower == null) repo.getObject(bucket, candidateUpper) else null
-                hit = gotLower ?: gotUpper
-                if (hit != null) break
-            }
+        for (req in requests) {
+            val objectBase = "$basePath/${req.token}"
+            val hit = findObjectInBucket(objectBase)
 
             if (hit == null) {
-                missing += ir.req.token
-            } else {
-                val storageKey = "gs://$bucket/${hit.objectName}"
-                val inputMap = when (ir.req.kind) {
-                    Kind.word -> mapOf("letters" to ir.req.letters, "token" to ir.req.token)
-                    Kind.letter -> mapOf("letter" to ir.req.token)
+                if (!missingTokens.contains(req.token)) {
+                    missingTokens += req.token
                 }
-                val item = ItemResult(
-                    kind = ir.req.kind,
-                    input = inputMap,
-                    storageKey = storageKey,
-                    mediaType = hit.contentType ?: "application/octet-stream",
-                    sizeBytes = hit.bytes.size.toLong(),
-                    data = Base64.getEncoder().encodeToString(hit.bytes)
+                continue
+            }
+
+            val storageKey = "gs://$bucket/${hit.objectName}"
+            val base64 = Base64.getEncoder().encodeToString(hit.bytes)
+
+            val inputMap: Map<String, Any> = when (req.kind) {
+                Kind.word -> mapOf(
+                    "token" to req.token,
+                    "letters" to req.letters
                 )
-                found += FoundItem(ir.wordIndex, ir.req, item)
+
+                Kind.letter -> mapOf(
+                    "letter" to req.token
+                )
+            }
+
+            val item = ItemResult(
+                kind = req.kind,
+                input = inputMap,
+                storageKey = storageKey,
+                mediaType = hit.contentType ?: "application/octet-stream",
+                sizeBytes = hit.bytes.size.toLong(),
+                data = base64
+            )
+            items += item
+
+            val lettersList = wordLettersMap.getOrPut(req.wordIndex) { mutableListOf() }
+
+            when (resolveType) {
+                ResolveType.LETTER -> {
+                    val ch = req.letters.firstOrNull() ?: ""
+                    lettersList += WordLetter(
+                        char = ch,
+                        storageKey = storageKey,
+                        mediaType = item.mediaType,
+                        sizeBytes = item.sizeBytes,
+                        data = item.data
+                    )
+                }
+
+                ResolveType.TEXT -> {
+                    lettersList.clear()
+                    val wordTokenOriginal = req.letters.joinToString("")
+                    lettersList += WordLetter(
+                        char = wordTokenOriginal,
+                        storageKey = storageKey,
+                        mediaType = item.mediaType,
+                        sizeBytes = item.sizeBytes,
+                        data = item.data
+                    )
+                }
             }
         }
 
-        val counts = mapOf(
-            "requested" to indexedRequests.size,
-            "found" to found.size,
-            "missing" to missing.size
-        )
-
-        val resolution = mapOf(
-            "strategy" to strategy.name,
-            "basePath" to basePath,
-            "responseMode" to "grouped-by-token"
-        )
-
-        val reqInfo = mapOf(
-            "langage" to payload.langage,
-            "type" to payload.type
-        )
-
-        if (found.isEmpty()) {
+        if (items.isEmpty()) {
             throw NotFoundException("Nenhuma mídia encontrada para a requisição.")
         }
 
-        val words: List<WordBlock> = when (strategy) {
-            Strategy.LETTERS -> {
-                payload.normalization.lettersByToken.mapIndexed { wIdx, letters ->
-                    val wordToken = normalizeToken(letters.joinToString(""))
-                    val wordLetters = letters.map { ch ->
-                        val token = normalizeToken(ch)
-                        val hit = found.firstOrNull { it.wordIndex == wIdx && it.req.kind == Kind.letter && it.req.token == token }?.item
-                            ?: return@map WordLetter(
-                                char = ch,
-                                storageKey = "",
-                                mediaType = "application/octet-stream",
-                                sizeBytes = 0,
-                                data = ""
-                            )
-                        WordLetter(
-                            char = ch,
-                            storageKey = hit.storageKey,
-                            mediaType = hit.mediaType,
-                            sizeBytes = hit.sizeBytes,
-                            data = hit.data
-                        )
-                    }
-                    WordBlock(token = wordToken, letters = wordLetters)
-                }
+        val words: List<WordBlock> =
+            payload.normalization.lettersByToken.mapIndexed { index, letters ->
+                val wordToken = normalizeToken(letters.joinToString(""))
+                val lettersForWord = wordLettersMap[index] ?: mutableListOf()
+                WordBlock(
+                    token = wordToken,
+                    letters = lettersForWord
+                )
             }
-            Strategy.WORDS -> {
-                payload.normalization.lettersByToken.mapIndexed { wIdx, letters ->
-                    val wordToken = normalizeToken(letters.joinToString(""))
-                    val hit = found.firstOrNull { it.wordIndex == wIdx && it.req.kind == Kind.word && it.req.token == wordToken }?.item
-                    val asLetter = if (hit != null)
-                        listOf(
-                            WordLetter(
-                                char = wordToken,
-                                storageKey = hit.storageKey,
-                                mediaType = hit.mediaType,
-                                sizeBytes = hit.sizeBytes,
-                                data = hit.data
-                            )
-                        )
-                    else emptyList()
-                    WordBlock(token = wordToken, letters = asLetter)
-                }
-            }
-        }
 
-        val status = if (missing.isEmpty()) "ok" else "partial"
-        val code = if (missing.isEmpty()) 200 else 206
+        val counts = mapOf(
+            "requested" to requests.size,
+            "found" to items.size,
+            "missing" to missingTokens.size
+        )
+
+        val status = if (missingTokens.isEmpty()) "ok" else "partial"
+        val code = if (missingTokens.isEmpty()) 200 else 206
+
+        val requestInfo: Map<String, Any> = mapOf(
+            "language" to payload.language,
+            "type" to payload.type
+        )
+
+        val resolutionInfo: Map<String, Any> = mapOf(
+            "strategy" to strategy.name,
+            "basePath" to basePath,
+            "responseMode" to "grouped-by-word"
+        )
 
         return ResolveResponse(
             status = status,
             statusCode = code,
-            request = reqInfo,
-            resolution = resolution,
+            request = requestInfo,
+            resolution = resolutionInfo,
             counts = counts,
-            missing = if (missing.isEmpty()) null else missing,
-            items = null,
+            missing = if (missingTokens.isEmpty()) null else missingTokens,
+            items = items,
             words = words
         )
+    }
+
+    private fun findObjectInBucket(objectBase: String): RepoHit? {
+        for (ext in tryExtensions) {
+            val candidateLower = "$objectBase.$ext".lowercase()
+            val candidateUpper = "$objectBase.$ext".uppercase()
+
+            val lowerHit = mediaRepository.getObject(bucket, candidateLower)
+            if (lowerHit != null) return lowerHit
+
+            val upperHit = mediaRepository.getObject(bucket, candidateUpper)
+            if (upperHit != null) return upperHit
+        }
+        return null
     }
 
     private fun normalizeLang(lang: String): String =
         when (lang.lowercase()) {
             "pt-br", "ptbr", "pt_br" -> "ptbr"
             "en-us", "enus", "en_us" -> "enus"
-            else -> throw BadRequestException("langage inválido: $lang (use 'pt-br' ou 'en-us').")
+            else -> throw BadRequestException("language inválido: $lang (use 'pt-br' ou 'en-us').")
         }
 
     private fun normalizeToken(s: String): String {
         val lower = s.lowercase()
         val normalized = Normalizer.normalize(lower, Normalizer.Form.NFD)
-        return normalized.replace("\\p{M}+".toRegex(), "") // remove acentos
-            .replace("[^a-z0-9]".toRegex(), "")
+        return normalized
+            .replace("\\p{M}+".toRegex(), "")     // remove acentos
+            .replace("[^a-z0-9]".toRegex(), "")   // deixa só a-z e 0-9
     }
-
-    private data class ResolvedRequest(val kind: Kind, val token: String, val letters: List<String>)
-    private data class FoundItem(val wordIndex: Int, val req: ResolvedRequest, val item: ItemResult)
 }

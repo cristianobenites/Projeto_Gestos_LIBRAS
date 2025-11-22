@@ -3,8 +3,8 @@ from typing import List
 from typing import List, Literal
 
 class TextRequest(BaseModel):
-    type: Literal["text", "word"]     
-    langage: str  # "pt-br" | "en-us"
+    type: Literal["text", "letter"]
+    language: str  # "pt-br" | "en-us"
     message: str
 
 class NormalizationResponse(BaseModel):
@@ -17,7 +17,7 @@ class NormalizationResponse(BaseModel):
 class TextResponse(BaseModel):
     status: str = "ok"
     statusCode: int = 200
-    langage: str
+    language: str
     type: str
     normalization: NormalizationResponse
 

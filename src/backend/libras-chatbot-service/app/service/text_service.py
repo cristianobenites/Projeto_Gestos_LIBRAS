@@ -7,13 +7,13 @@ class TextService:
         self.llm = LLMClient()
         self.normalizer = NormalizationService()
 
-    def process_message(self, type: str, langage: str, message: str) -> TextResponse:
-        interpreted_text = self.llm.extract_phrase(message, langage)
+    def process_message(self, type: str, language: str, message: str) -> TextResponse:
+        interpreted_text = self.llm.extract_phrase(message, language)
 
         normalized = self.normalizer.normalize_text(interpreted_text)
 
         return TextResponse(
-            langage=langage,
+            language=language,
             type=type,
             normalization=NormalizationResponse(**normalized)
         )

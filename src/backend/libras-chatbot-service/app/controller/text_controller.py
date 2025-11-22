@@ -11,18 +11,18 @@ transcription_service = TranscriptionService()
 # ------------- JSON (application/json) -------------
 @router.post("", summary="Interpret message (JSON)")
 async def interpret_text_json(payload: TextRequest):
-    """
-    Recebe JSON:
-    {
-      "type": "text",
-      "langage": "pt-br",
-      "message": "eu quero aprender a frase eu gosto de voce"
-    }
-    """
+    VALID_TYPES = ["text", "letter"]
+
+    if payload.type not in VALID_TYPES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"type inválido: {payload.type} (use 'text' ou 'letter')"
+        )
+
     try:
         return text_service.process_message(
             type=payload.type,
-            langage=payload.langage,
+            language=payload.language,
             message=payload.message
         )
     except Exception as e:
@@ -33,14 +33,14 @@ async def interpret_text_json(payload: TextRequest):
 @router.post("/upload", summary="Receive audio (multipart/form-data)")
 async def interpret_text_upload(
     type: str = Form(...),        # use "audio" aqui
-    langage: str = Form(...),
+    language: str = Form(...),
     message: str = Form(None),    # opcional
     file: UploadFile = File(None) # arquivo de áudio
 ):
     """
     Recebe multipart/form-data:
       - type: audio
-      - langage: pt-br|en-us
+      - language: pt-br|en-us
       - file: <seu_arquivo.mp3>
       - message: (opcional)
     Por enquanto só armazena e devolve placeholder de transcrição.
@@ -54,6 +54,6 @@ async def interpret_text_upload(
             # placeholder p/ futura transcrição
             message = TranscriptionService().transcribe_audio(file_path)
 
-        return text_service.process_message(type=type, langage=langage, message=message or "")
+        return text_service.process_message(type=type, language=language, message=message or "")
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

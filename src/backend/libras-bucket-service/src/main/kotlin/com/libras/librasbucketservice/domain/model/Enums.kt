@@ -1,5 +1,16 @@
 package com.libras.librasbucketservice.domain.model
 
-enum class Strategy { WORDS, LETTERS }
+enum class ResolveType {
+    TEXT,
+    LETTER
+}
 
-enum class Kind { word, letter }
+enum class Strategy {
+    WORDS,
+    LETTERS
+}
+
+enum class Kind {
+    word,
+    letter
+}
