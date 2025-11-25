@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <title>Libras – Integração Completa</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f3f4f6;
+      color: #0f172a;
+    }
+
+    .app-container {
+      max-width: 1200px;
+      height: 100vh;
+      max-height: 760px;
+      margin: 24px auto;
+      padding: 16px 20px;
+      background: #e5edf6;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(15, 23, 42, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* TOPO */
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: #475569;
+    }
+
+    .topbar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffffaa;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #cbd5f5;
+    }
+
+    .topbar select {
+      border-radius: 999px;
+      border: 1px solid #cbd5f5;
+      padding: 4px 8px;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
+    /* LAYOUT */
+
+    .main-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 2.2fr 1fr;
+      gap: 16px;
+      min-height: 0;
+    }
+
+    /* ESQUERDA */
+
+    .left-panel {
+      background: #dde8f4;
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+    }
+
+    .canvas {
+      flex: 1;
+      background: #ffffff;
+      border-radius: 14px;
+      border: 3px solid #d4e2f7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #videoStream {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      background: #f1f5f9;
+    }
+
+    .canvas-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #9ca3af;
+      font-size: 14px;
+    }
+
+    /* LETRA GIGANTE */
+
+    .giant-letter {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.6);
+      font-size: 140px;
+      font-weight: 900;
+      color: rgba(255, 255, 255, 0.9);
+      text-shadow: 0 0 20px rgba(0, 0, 0, 0.7);
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    /* BARRA DE PRECISÃO */
+
+    .confidence-wrapper {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60%;
+      text-align: center;
+      z-index: 30;
+    }
+
+    #confidenceLabel {
+      font-size: 14px;
+      font-weight: 600;
+      color: #ffffff;
+      text-shadow: 0 0 6px rgba(0,0,0,0.6);
+      margin-bottom: 6px;
+    }
+
+    .confidence-bar {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.3);
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.5);
+    }
+
+    .confidence-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ef4444, #f97316, #22c55e, #16a34a);
+      transition: width 0.2s ease;
+    }
+
+    /* CARROSSEL DE SEQUÊNCIA */
+
+    .bottom-strip-wrapper {
+      margin-top: 4px;
+      border-radius: 18px;
+      background: #7fdde0;
+      padding: 10px 14px;
+      box-shadow: 0 8px 18px rgba(8, 47, 73, 0.25);
+    }
+
+    .bottom-strip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .strip-nav {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: none;
+      background: #ffffff;
+      cursor: pointer;
+    }
+
+    .sequence-carousel {
+      flex: 1;
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .sequence-card {
+      min-width: 60px;
+      height: 70px;
+      border-radius: 18px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
+    }
+
+    .sequence-card img {
+      max-width: 80%;
+      max-height: 80%;
+    }
+
+    /* HISTÓRICO DE LETRAS DETECTADAS */
+
+    .history-strip {
+      margin-top: 12px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .history-item {
+      min-width: 32px;
+      min-height: 32px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 2px solid #cbd5f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      box-shadow: 0 4px 8px rgba(15, 23, 42, 0.16);
+    }
+
+    /* DIREITA */
+
+    .right-panel {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .chat-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.18);
+      height: 100%;
+    }
+
+    .chat-bubbles {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    .bubble {
+      max-width: 80%;
+      padding: 8px 14px;
+      border-radius: 18px;
+      font-size: 12px;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.16);
+    }
+
+    .bubble-assistant { background: #22c5c7; color: white; }
+    .bubble-status { background: #e5e7eb; color: #374151; align-self: flex-start; }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    #message {
+      flex: 1;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      padding: 8px 12px;
+    }
+
+    #cameraSelect {
+      border-radius: 999px;
+      border: 1px solid #cbd5f5;
+      padding: 4px 8px;
+      background: #f8fafc;
+    }
+
+    .btn-primary {
+      background: #22c5c7;
+      border-radius: 999px;
+      padding: 8px 14px;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn-secondary { background: #0ea5e9; color: white; border-radius: 999px; padding: 6px 10px; border: none; }
+    .btn-danger { background: #ef4444; color: white; border-radius: 999px; padding: 6px 10px; border: none; }
+
+    #timerBarWrapper {
+      width: 100%;
+      height: 6px;
+      background: #d1d5db;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    #timerBar {
+      height: 100%;
+      width: 0%;
+      background: #0ea5e9;
+      transition: width 0.2s;
+    }
+
+    /* BADGE DA LETRA DETECTADA (lado direito) */
+
+    .letter-badge-wrapper {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .letter-badge-label {
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .letter-badge {
+      width: 72px;
+      height: 72px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 800;
+      color: #0f172a;
+      background: #e5f3ff;
+      border: 3px solid #bfdbfe;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.18);
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .letter-badge.neutral {
+      background: #e5f3ff;
+      border-color: #bfdbfe;
+      transform: translateY(0);
+    }
+
+    .letter-badge.correct {
+      background: #dcfce7;
+      border-color: #22c55e;
+      transform: translateY(-2px);
+    }
+
+    .letter-badge.wrong {
+      background: #fee2e2;
+      border-color: #ef4444;
+      transform: translateY(-2px);
+    }
+
+  </style>
+</head>
+
+<body>
+
+<div class="app-container">
+
+  <!-- TOPO -->
+  <header class="topbar">
+
+    <div class="topbar-group">
+      <strong>Configuração padrão ativada</strong>
+    </div>
+
+    <div class="topbar-group">
+      <label>Linguagem:</label>
+      <select id="language">
+        <option value="pt-br">pt-br</option>
+        <option value="en-us">en-us</option>
+      </select>
+    </div>
+
+    <div class="topbar-group">
+      <label>Tipo:</label>
+      <select id="type">
+        <option value="text">texto</option>
+        <option value="letter">soletrar</option>
+      </select>
+    </div>
+
+    <div class="topbar-group">
+      <label>Câmera:</label>
+      <select id="cameraSelect">
+        <option value="">Carregando câmeras...</option>
+      </select>
+    </div>
+
+  </header>
+
+  <!-- GRID PRINCIPAL -->
+  <main class="main-grid">
+
+    <!-- PAINEL ESQUERDO -->
+    <section class="left-panel">
+
+      <div class="canvas">
+        <img id="videoStream">
+        <div class="canvas-placeholder">O vídeo aparecerá aqui</div>
+
+        <!-- LETRA GIGANTE -->
+        <div id="giantLetter" class="giant-letter">-</div>
+
+        <!-- BARRA DE PRECISÃO -->
+        <div class="confidence-wrapper">
+          <div id="confidenceLabel">Precisão: -</div>
+          <div class="confidence-bar">
+            <div id="confidenceFill" class="confidence-fill"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- CARROSSEL -->
+      <div class="bottom-strip-wrapper">
+        <div class="bottom-strip">
+          <button id="btnPrev" class="strip-nav" disabled>&lt;</button>
+          <div id="sequenceCarousel" class="sequence-carousel">
+            <span class="sequence-empty">Sua sequência aparecerá aqui.</span>
+          </div>
+          <div class="strip-more">…</div>
+        </div>
+      </div>
+
+      <!-- HISTÓRICO -->
+      <div id="letterHistory" class="history-strip"></div>
+
+    </section>
+
+    <!-- CHAT / CONTROLE -->
+    <aside class="right-panel">
+      <div class="chat-card">
+
+        <div class="chat-bubbles">
+          <div class="bubble bubble-assistant">
+            Olá, sou Yasmin. Vou te ajudar a praticar Libras 💬
+          </div>
+          <div id="statusBubble" class="bubble bubble-status">
+            Digite uma frase para gerar sua sequência.
+          </div>
+        </div>
+
+        <div class="input-row">
+          <input id="message" placeholder="Digite o que deseja aprender">
+          <button id="btnTranslate" class="btn-primary">Gerar sequência</button>
+        </div>
+
+        <div class="controls-row">
+          <button id="btnStartCapture" class="btn-secondary">Iniciar captura</button>
+          <button id="btnStopCapture" class="btn-danger" disabled>Parar captura</button>
+          <button id="btnStartSession" class="btn-secondary">Iniciar sessão</button>
+          <button id="btnStopSession" class="btn-danger" disabled>Finalizar sessão</button>
+        </div>
+
+        <div id="captureStatus">Câmera: parado</div>
+
+        <div>
+          <div id="targetWord">Palavra alvo: -</div>
+          <div id="targetLetter">Letra alvo: -</div>
+          <div id="currentLetter">Letra detectada: -</div>
+        </div>
+
+        <!-- BADGE DA LETRA DETECTADA -->
+        <div class="letter-badge-wrapper">
+          <div class="letter-badge-label">Letra atual</div>
+          <div id="letterBadge" class="letter-badge neutral">-</div>
+        </div>
+
+        <div>
+          Hold: <span id="timerText">-</span>
+          <div id="timerBarWrapper"><div id="timerBar"></div></div>
+        </div>
+
+        <div id="feedbackText">Aguardando sessão...</div>
+      </div>
+    </aside>
+
+  </main>
+</div>
+
+
+<script>
+  const $ = id => document.getElementById(id);
+
+  const integrationBase = () => "http://localhost:9090/api/v1/integration";
+  const modelBase = () => "http://127.0.0.1:8001";
+
+  let progressInterval = null;
+  let lastLetter = null;
+
+  const giantLetter = $("giantLetter");
+  const letterHistory = $("letterHistory");
+  const confidenceLabel = $("confidenceLabel");
+  const confidenceFill = $("confidenceFill");
+  const letterBadge = $("letterBadge");
+
+  // CARREGAR CÂMERAS
+  async function loadCameras() {
+    await navigator.mediaDevices.getUserMedia({ video: true });
+
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const cameras = devices.filter(d => d.kind === "videoinput");
+
+    const select = $("cameraSelect");
+    select.innerHTML = "";
+
+    cameras.forEach((cam, index) => {
+      const opt = document.createElement("option");
+      opt.value = index;
+      opt.textContent = cam.label || `Câmera ${index + 1}`;
+      select.appendChild(opt);
+    });
+  }
+
+  loadCameras();
+
+
+  // TRADUZIR
+  $("btnTranslate").onclick = async () => {
+    const payload = {
+      language: $("language").value,
+      type: $("type").value,
+      message: $("message").value.trim()
+    };
+
+    const resp = await fetch(`${integrationBase()}/translate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await resp.json();
+
+    const carousel = $("sequenceCarousel");
+    carousel.innerHTML = "";
+
+    data.words.forEach(word => {
+      word.letters.forEach(letter => {
+        const card = document.createElement("div");
+        card.className = "sequence-card";
+
+        const img = document.createElement("img");
+        img.src = `data:${letter.mediaType};base64,${letter.data}`;
+
+        card.appendChild(img);
+        carousel.appendChild(card);
+      });
+    });
+
+    $("statusBubble").textContent = "Sequência pronta!";
+  };
+
+
+  // CAPTURA
+  $("btnStartCapture").onclick = async () => {
+    const index = $("cameraSelect").value;
+
+    await fetch(
+      `${modelBase()}/vision/start?language=${$("language").value}&camera_index=${index}&target_fps=30`,
+      { method: "POST" }
+    );
+
+    $("videoStream").src = `${modelBase()}/vision/stream?language=${$("language").value}&ts=${Date.now()}`;
+    $("btnStartCapture").disabled = true;
+    $("btnStopCapture").disabled = false;
+
+    $("captureStatus").textContent = "Câmera: capturando...";
+  };
+
+
+  $("btnStopCapture").onclick = async () => {
+    await fetch(`${modelBase()}/vision/stop?language=${$("language").value}`, {
+      method: "POST"
+    });
+
+    $("videoStream").src = "";
+    $("btnStartCapture").disabled = false;
+    $("btnStopCapture").disabled = true;
+  };
+
+
+  // SESSÃO
+  $("btnStartSession").onclick = async () => {
+
+    const payload = {
+      language: $("language").value,
+      type: $("type").value,
+      message: $("message").value.trim()
+    };
+
+    await fetch(`${integrationBase()}/session/start`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    $("btnStartSession").disabled = true;
+    $("btnStopSession").disabled = false;
+
+    $("feedbackText").textContent = "Sessão iniciada!";
+    startPolling();
+  };
+
+
+  $("btnStopSession").onclick = async () => {
+    stopPolling();
+
+    await fetch(`${integrationBase()}/session/stop?language=${$("language").value}`, {
+      method: "POST"
+    });
+
+    $("btnStartSession").disabled = false;
+    $("btnStopSession").disabled = true;
+
+    $("feedbackText").textContent = "Sessão finalizada!";
+  };
+
+
+  // POLLING
+  function startPolling() {
+    progressInterval = setInterval(async () => {
+
+      const resp = await fetch(
+        `${integrationBase()}/session/progress?language=${$("language").value}`
+      );
+      const data = await resp.json();
+
+      const current = data.currentLetter ?? "-";
+
+      $("targetWord").textContent = "Palavra alvo: " + (data.targetWord ?? "-");
+      $("targetLetter").textContent = "Letra alvo: " + (data.targetLetter ?? "-");
+      $("currentLetter").textContent = "Letra detectada: " + current;
+
+      // LETRA GIGANTE
+      giantLetter.style.opacity = 1;
+      giantLetter.textContent = current;
+
+      // BADGE LATERAL
+      letterBadge.textContent = current;
+      letterBadge.classList.remove("correct", "wrong", "neutral");
+      if (data.isCorrect === true) {
+        letterBadge.classList.add("correct");
+      } else if (data.isCorrect === false) {
+        letterBadge.classList.add("wrong");
+      } else {
+        letterBadge.classList.add("neutral");
+      }
+
+      // ANIMAÇÃO gigante quando a letra muda
+      if (data.currentLetter !== lastLetter) {
+        giantLetter.style.transform = "translate(-50%, -50%) scale(1.2)";
+        setTimeout(() => {
+          giantLetter.style.transform = "translate(-50%, -50%) scale(1)";
+        }, 150);
+
+        if (data.currentLetter) {
+          const item = document.createElement("div");
+          item.className = "history-item";
+          item.textContent = data.currentLetter;
+          letterHistory.appendChild(item);
+        }
+      }
+
+      lastLetter = data.currentLetter;
+
+      // === PRECISÃO ===
+      let conf = data.lastPredictedConfidence ?? 0;
+
+      if (conf <= 1) conf *= 100;
+      conf = Math.max(0, Math.min(100, conf));
+
+      confidenceLabel.textContent =
+        `Precisão (${current}) : ${conf.toFixed(0)}%`;
+
+      confidenceFill.style.width = `${conf}%`;
+
+      if (conf < 40) {
+        confidenceFill.style.background = "#ef4444";
+      } else if (conf < 70) {
+        confidenceFill.style.background = "#f59e0b";
+      } else {
+        confidenceFill.style.background = "#22c55e";
+      }
+
+      // HOLD BAR
+      const required = data.requiredHoldTime || 0;
+      const holdCurrent = data.currentHoldTime || 0;
+
+      $("timerText").textContent =
+        required > 0 ? `${holdCurrent.toFixed(2)}s / ${required.toFixed(2)}s` : "-";
+
+      $("timerBar").style.width =
+        required > 0 ? `${(holdCurrent / required) * 100}%` : "0%";
+
+      if (data.isCorrect === true) {
+        $("feedbackText").textContent = "✔️ Correto!";
+      } else if (data.isCorrect === false) {
+        $("feedbackText").textContent = "❌ Errado";
+      } else {
+        $("feedbackText").textContent = "Aguardando gesto...";
+      }
+
+    }, 350);
+  }
+
+  function stopPolling() {
+    if (progressInterval) clearInterval(progressInterval);
+  }
+
+</script>
+
+</body>
+</html>

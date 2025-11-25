@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <title>Teste Libras Vision API</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 20px;
+    }
+
+    h1 { color: #38bdf8; }
+
+    button {
+      margin: 6px 0;
+      padding: 10px 16px;
+      font-size: 14px;
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #334155;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+
+    button:hover { background: #334155; }
+
+    input, select {
+      padding: 8px;
+      margin: 4px 0 12px 0;
+      width: 200px;
+    }
+
+    #stream {
+      margin-top: 20px;
+      border: 2px solid #334155;
+      width: 640px;
+      height: 480px;
+      background: #000;
+    }
+
+    pre {
+      background: #1e293b;
+      padding: 12px;
+      border-radius: 6px;
+      max-width: 600px;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Teste — Libras Vision API</h1>
+
+<label>URL da API</label><br>
+<input id="api" value="http://localhost:8000"><br>
+
+<label>Câmera Index</label><br>
+<input id="cam" type="number" value="0"><br>
+
+<label>Linguagem</label><br>
+<select id="lang">
+  <option value="pt-br">pt-br</option>
+  <option value="en-us">en-us</option>
+</select>
+
+<br><br>
+
+<button onclick="startCapture()">▶️ Iniciar Captura</button>
+<button onclick="stopCapture()">⛔ Parar Captura</button>
+<button onclick="getPrediction()">🔍 Última Predição</button>
+
+<h2>Stream</h2>
+<img id="stream" src="">
+
+<h2>Sessão</h2>
+
+<button onclick="startSession()">🟦 Iniciar Sessão (exemplo)</button>
+<button onclick="getProgress()">📊 Progresso</button>
+<button onclick="stopSession()">🏁 Finalizar Sessão</button>
+
+<h2>Resposta</h2>
+<pre id="resp">Aguardando…</pre>
+
+<script>
+function show(data) {
+  document.getElementById('resp').innerText = JSON.stringify(data, null, 2);
+}
+
+// ------------------------- CAPTURA -------------------------
+
+async function startCapture() {
+  const api = document.getElementById("api").value;
+  const cam = document.getElementById("cam").value;
+  const lang = document.getElementById("lang").value;
+
+  const res = await fetch(`${api}/vision/start?language=${lang}&camera_index=${cam}`, {
+    method: "POST"
+  });
+  const data = await res.json();
+
+  show(data);
+
+  document.getElementById("stream").src =
+    `${api}/vision/stream?language=${lang}&t=` + Date.now();
+}
+
+async function stopCapture() {
+  const api = document.getElementById("api").value;
+  const lang = document.getElementById("lang").value;
+
+  const res = await fetch(`${api}/vision/stop?language=${lang}`, {
+    method: "POST"
+  });
+  const data = await res.json();
+
+  show(data);
+  document.getElementById("stream").src = "";
+}
+
+async function getPrediction() {
+  const api = document.getElementById("api").value;
+  const lang = document.getElementById("lang").value;
+
+  const res = await fetch(`${api}/vision/prediction?language=${lang}`);
+  show(await res.json());
+}
+
+// ------------------------- SESSÃO -------------------------
+
+async function startSession() {
+  const api = document.getElementById("api").value;
+  const lang = document.getElementById("lang").value;
+
+  const payload = {
+    language: lang,
+    type: "letter",
+    normalization: {
+      neutralText: "oi",
+      tokens: ["oi"],
+      lengthWords: 1,
+      lengthLetters: 2,
+      lettersByToken: [["o", "i"]]
+    }
+  };
+
+  const res = await fetch(`${api}/vision/session/start`, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(payload)
+  });
+
+  show(await res.json());
+}
+
+async function getProgress() {
+  const api = document.getElementById("api").value;
+  const lang = document.getElementById("lang").value;
+
+  const res = await fetch(`${api}/vision/session/progress?language=${lang}`);
+  show(await res.json());
+}
+
+async function stopSession() {
+  const api = document.getElementById("api").value;
+  const lang = document.getElementById("lang").value;
+
+  const res = await fetch(`${api}/vision/session/stop?language=${lang}`, {
+    method: "POST"
+  });
+
+  show(await res.json());
+}
+</script>
+
+</body>
+</html>

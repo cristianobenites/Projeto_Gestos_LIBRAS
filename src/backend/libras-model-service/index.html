@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <title>Libras Vision – Painel Completo</title>
+
   <style>
     body {
       margin: 0;
@@ -49,7 +50,7 @@
       padding: 8px 10px;
       color: #e2e8f0;
       font-size: 14px;
-      margin-right: 6px;
+      margin-right: 8px;
       margin-bottom: 6px;
     }
 
@@ -134,6 +135,7 @@
 </head>
 
 <body>
+
 <div class="container">
 
   <h1>Libras Vision – Painel Completo</h1>
@@ -143,21 +145,21 @@
     <h2>Configuração Geral</h2>
 
     <div class="row">
-      <label>Backend URL:</label>
+      <label for="backendUrl">Backend URL:</label>
       <input id="backendUrl" value="http://127.0.0.1:8001" size="30" />
     </div>
 
-    <div class="row">
-      <label>Linguagem:</label>
+    <div class="row" style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+      <label for="language">Linguagem:</label>
       <select id="language">
         <option value="pt-br">pt-br (Libras)</option>
         <option value="en-us">en-us (ASL)</option>
       </select>
 
-      <label>Câmera:</label>
+      <label for="cameraSelect">Câmera:</label>
       <select id="cameraSelect" style="width:260px;"></select>
 
-      <label>FPS:</label>
+      <label for="fps">FPS:</label>
       <input id="fps" type="number" value="30" style="width:80px;" />
     </div>
 
@@ -179,13 +181,13 @@
   <div class="section">
     <h2>Sessão de Aprendizado</h2>
 
-    <div>
+    <div class="row">
       <span class="badge">text → gesto completo</span>
       <span class="badge">word → soletrar letra por letra</span>
     </div>
 
     <div class="row">
-      <label>Tipo:</label>
+      <label for="sessionType">Tipo:</label>
       <select id="sessionType">
         <option value="text">text (palavra completa)</option>
         <option value="word">word (soletrar)</option>
@@ -193,17 +195,17 @@
     </div>
 
     <div class="row">
-      <label>neutralText:</label><br />
+      <label for="neutralText">neutralText:</label>
       <input id="neutralText" value="eu gostar voce" size="40" />
     </div>
 
     <div class="row">
-      <label>tokens:</label><br />
+      <label for="tokens">tokens:</label>
       <input id="tokens" value="eu,gostar,voce" size="40" />
     </div>
 
     <div class="row">
-      <label>lettersByToken:</label>
+      <label for="lettersByToken">lettersByToken:</label>
       <textarea id="lettersByToken">[["e","u"],["g","o","s","t","a","r"],["v","o","c","e"]]</textarea>
     </div>
 
@@ -213,14 +215,14 @@
     </div>
 
     <!-- ALVO ATUAL -->
-    <div id="currentTargetBox" class="section" style="background:#0f172a;">
+    <div id="currentTargetBox" class="section">
       <strong>Alvo atual:</strong>
       <div id="targetWord"></div>
       <div id="targetLetter"></div>
     </div>
 
     <!-- TIMER -->
-    <div id="timerBox" class="section" style="background:#0f172a;">
+    <div id="timerBox" class="section">
       <strong>Tempo necessário (hold):</strong>
       <div id="timerText">-</div>
 
@@ -230,12 +232,11 @@
     </div>
 
     <!-- FEEDBACK -->
-    <div id="feedbackBox" class="section" style="background:#0f172a;">
+    <div id="feedbackBox" class="section">
       <strong>Feedback:</strong>
       <div id="feedbackText" class="feedback-wait">Aguardando...</div>
     </div>
 
-    <!-- DEBUG -->
     <h3>Debug da Sessão</h3>
     <pre id="progressBox">Nenhuma sessão iniciada.</pre>
   </div>
@@ -248,12 +249,11 @@
 
 </div>
 
-
 <!-- JAVASCRIPT -->
 <script>
   const $ = (id) => document.getElementById(id);
   const backend = () => $('backendUrl').value.trim().replace(/\/$/, '');
-  const language = () => $('language').value;
+  const language = () => $('language').value.trim();
 
   const videoStream = $('videoStream');
   const progressBox = $('progressBox');
@@ -272,8 +272,6 @@
     $('statusText').textContent = "Status: " + txt;
   }
 
-  // ---------------- CARREGA CÂMERAS ----------------
-
   async function loadCameras() {
     try {
       const devices = await navigator.mediaDevices.enumerateDevices();
@@ -284,7 +282,7 @@
 
       videoDevices.forEach((cam, index) => {
         const option = document.createElement("option");
-        option.value = index; 
+        option.value = index;
         option.textContent = cam.label || `Câmera ${index}`;
         select.appendChild(option);
       });
@@ -297,8 +295,6 @@
 
   window.onload = loadCameras;
 
-  // ---------------- CAPTURA ----------------
-
   async function startCapture() {
     const cam = $('cameraSelect').value;
     const fps = Number($('fps').value.trim()) || 30;
@@ -306,13 +302,11 @@
     $('btnStartCapture').disabled = true;
 
     try {
-      const url =
-        `${backend()}/vision/start?language=${language()}&camera_index=${cam}&target_fps=${fps}`;
+      const url = `${backend()}/vision/start?language=${language()}&camera_index=${cam}&target_fps=${fps}`;
       const resp = await fetch(url, { method: "POST" });
       if (!resp.ok) throw new Error(await resp.text());
 
-      videoStream.src =
-        `${backend()}/vision/stream?language=${language()}&ts=${Date.now()}`;
+      videoStream.src = `${backend()}/vision/stream?language=${language()}&ts=${Date.now()}`;
 
       $('btnStopCapture').disabled = false;
       setStatus("capturando...");
@@ -326,8 +320,7 @@
 
   async function stopCapture() {
     try {
-      const url = `${backend()}/vision/stop?language=${language()}`;
-      await fetch(url, { method: "POST" });
+      await fetch(`${backend()}/vision/stop?language=${language()}`, { method: "POST" });
 
       videoStream.src = "";
       $('btnStopCapture').disabled = true;
@@ -338,15 +331,13 @@
     }
   }
 
-  // ---------------- SESSÃO ----------------
-
   function parseSessionPayload() {
     const tokens = $('tokens').value.trim().split(",").map(a => a.trim());
     const letters = JSON.parse($('lettersByToken').value.trim());
 
     return {
-      language: language(),
-      type: $('sessionType').value,
+      language: $('language').value.trim(),
+      type: $('sessionType').value.trim(),
       normalization: {
         neutralText: $('neutralText').value.trim(),
         tokens,
@@ -386,11 +377,7 @@
     stopProgressPolling();
 
     try {
-      const resp =
-        await fetch(`${backend()}/vision/session/stop?language=${language()}`, {
-          method: "POST",
-        });
-
+      const resp = await fetch(`${backend()}/vision/session/stop?language=${language()}`, { method: "POST" });
       const data = await resp.json();
 
       finalResultBox.textContent = JSON.stringify(data, null, 2);
@@ -402,8 +389,6 @@
     }
   }
 
-  // ---------------- PROGRESSO ----------------
-
   function startProgressPolling() {
     stopProgressPolling();
     lastCompletedLetters = 0;
@@ -411,8 +396,7 @@
 
     progressInterval = setInterval(async () => {
       try {
-        const url =
-          `${backend()}/vision/session/progress?language=${language()}`;
+        const url = `${backend()}/vision/session/progress?language=${language()}`;
         const resp = await fetch(url);
 
         if (!resp.ok) return;
@@ -435,7 +419,7 @@
         timerText.textContent = `${remaining.toFixed(2)}s restantes`;
         timerBar.style.width = Math.min(100, (hold / required) * 100) + "%";
 
-        if (data.type === "word") {
+        if (data.type === "letter") {
           if (data.completedLettersCount > lastCompletedLetters) {
             lastCompletedLetters = data.completedLettersCount;
             feedbackText.textContent = "🎉 Letra concluída! Continue.";
@@ -482,12 +466,12 @@
     }
   }
 
-  // ---------------- EVENTOS ----------------
   $('btnStartCapture').onclick = startCapture;
   $('btnStopCapture').onclick = stopCapture;
 
   $('btnStartSession').onclick = startSession;
   $('btnStopSession').onclick = stopSession;
+
 </script>
 
 </body>
