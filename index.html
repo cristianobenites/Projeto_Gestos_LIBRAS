@@ -98,6 +98,27 @@
       gap: 16px;
     }
 
+    @media screen and (max-width: 1024px) {
+      .app-container {
+        padding: 10px;
+        gap: 10px;
+      }
+
+      .main-grid {
+        grid-template-columns: 1fr; /* Coluna única */
+        grid-template-rows: 1fr auto; /* Vídeo em cima, chat embaixo */
+        gap: 10px;
+      }
+
+      .left-panel {
+        min-height: 400px; /* Altura mínima para o vídeo */
+      }
+
+      .right-panel {
+        height: auto; /* Altura automática para o chat */
+      }
+    }
+
     .left-panel {
       background: #dde8f4;
       border-radius: 16px;
@@ -123,7 +144,8 @@
     #video {
       max-width: 100%;
       max-height: 100%;
-      object-fit: contain;
+      object-fit: cover;
+      transform: scaleX(-1);
       background: #f1f5f9;
     }
 
@@ -285,6 +307,7 @@
       display: flex;
       gap: 6px;
       overflow-x: auto;
+      height: 40px; /* Altura fixa para evitar o "salto" de tela */
     }
 
     .history-item {
@@ -384,11 +407,15 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
-      font-size: 12px;
+      font-size: 18px;
       color: #475569;
     }
 
     .status-group:nth-child(1) {
+      align-self: center;
+    }
+
+    .status-group:nth-child(2) {
       align-self: center;
     }
 
@@ -432,9 +459,9 @@
     }
 
     #chatMessages {
-      flex: 0 0 auto;
-      max-height: 250px;
-      min-height: 250px;
+      flex: 1 1 auto; /* Permite que o chat cresça e encolha */
+      max-height: 550px;
+      min-height: 150px; /* Altura mínima menor para telas pequenas */
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -487,7 +514,7 @@
     .input-row {
       display: flex;
       gap: 8px;
-      margin-top: 4px;
+      margin-top: auto;
     }
 
     #message {
@@ -670,6 +697,7 @@
       <strong>⚙️ Configurações</strong>
     </div>
 
+    
     <div class="topbar-actions">
       <button id="btnStartCombined" class="btn-secondary" disabled>Iniciar</button>
       <button id="btnStopCombined" class="btn-danger" disabled>Parar</button>
@@ -711,7 +739,7 @@
       <div class="bottom-strip-wrapper">
         <div class="bottom-strip">
           <div id="sequenceCarousel" class="sequence-carousel">
-            <span class="sequence-empty">Sua sequência aparecerá aqui.</span>
+            <span class="sequence-empty">Sua sequência de gestos aparecerá aqui.</span>
           </div>
           <div class="strip-more">…</div>
         </div>
@@ -752,29 +780,15 @@
           </div>
         </div>
 
-        <div class="chat-config-strip">
-          <div class="config-group">
-            <label for="language">Linguagem:</label>
-            <select id="language">
-              <option value="pt-br" selected>pt-br</option>
-              <option value="en-us">en-us</option>
-            </select>
-          </div>
-
-          <div class="toggle-switch-container">
-            <span id="toggleStateLabel" class="toggle-switch-label">Tipo: Texto</span>
-            <label class="toggle-switch">
-              <input type="checkbox" id="stateToggle">
-              <span class="slider round"></span>
-            </label>
-          </div>
-        </div>
+        <!-- Configurações de Linguagem e Tipo removidas. Valores fixos: pt-br e letter. -->
 
         <div id="chatMessages"></div>
 
         <div class="input-row">
           <input id="message" placeholder="Digite o que deseja aprender">
-          <button id="btnTranslate" class="btn-send-chat">▶️</button>
+          <button id="btnTranslate" class="btn-send-chat">
+            <img src="https://cdn-icons-png.flaticon.com/128/9333/9333991.png" alt="Enviar" style="width: 18px; height: 18px; filter: invert(100%);">
+          </button>
         </div>
 
       </div>
@@ -831,14 +845,12 @@
   const canvasEl           = $("canvas");
   const ctx                = canvasEl.getContext("2d");
 
-  const getLanguage   = () => $("language").value;
-  let currentType     = "text"; // texto ou letter
+  const getLanguage   = () => "pt-br"; // Valor fixo conforme solicitação
+  let currentType     = "letter"; // Valor fixo conforme solicitação
   const getType       = () => currentType;
   const getCameraId   = () => $("cameraSelect").value || null;
 
-  $("language").onchange = () => {
-    addChatMessage(`Linguagem alterada para: ${$("language").value}`, "assistant");
-  };
+  // Campo de Linguagem removido. Valor fixo: pt-br.
 
   function addChatMessage(text, sender = "assistant") {
     const container = $("chatMessages");
@@ -846,31 +858,26 @@
     bubble.className = "bubble " + (sender === "user" ? "bubble-user" : "bubble-assistant");
     bubble.textContent = text;
     container.appendChild(bubble);
-    container.scrollTop = container.scrollHeight;
+
+    // Lógica para limitar o número de mensagens a 20
+    const maxMessages = 20;
+    while (container.children.length > maxMessages) {
+      // Remove o primeiro filho (a mensagem mais antiga)
+      container.removeChild(container.firstChild);
+    }
+
+    // Usar setTimeout para garantir que a rolagem ocorra após a renderização
+    setTimeout(() => {
+      container.scrollTop = container.scrollHeight;
+    }, 0);
   }
 
   addChatMessage("Olá, sou Yasmin. Vamos praticar Libras! 💬", "assistant");
   addChatMessage("Digite uma frase e clique em ▶️ para gerar a sequência.", "assistant");
 
-  // Toggle tipo (texto/soletrar)
-  const stateToggle = $("stateToggle");
-  const toggleStateLabel = $("toggleStateLabel");
-
-  function updateState(isToggled) {
-    if (isToggled) {
-      currentType = "letter";
-      toggleStateLabel.textContent = "Tipo: Soletrar";
-      addChatMessage("Tipo alterado para: Soletrar", "assistant");
-    } else {
-      currentType = "text";
-      toggleStateLabel.textContent = "Tipo: Texto";
-      addChatMessage("Tipo alterado para: Texto", "assistant");
-    }
-  }
-
-  stateToggle.checked = false;
-  updateState(stateToggle.checked);
-  stateToggle.addEventListener("change", e => updateState(e.target.checked));
+  // O tipo agora é fixo como 'letter' (soletrar).
+  // currentType já está definido como 'letter' na linha 835.
+  addChatMessage("Configurações de Linguagem (pt-br) e Tipo (Soletrar) fixas.", "assistant");
 
   // Carregar câmeras (salvando deviceId)
   async function loadCameras() {
@@ -915,12 +922,17 @@
 
   loadCameras();
 
-  // TRADUÇÃO (gera sequência via integration/translate)
-  $("btnTranslate").onclick = async () => {
+  // Função que executa a tradução/geração de sequência
+  async function translateMessage() {
     const text = $("message").value.trim();
     if (!text) return;
 
+    const btnTranslate = $("btnTranslate");
+    btnTranslate.disabled = true; // Desabilita o botão
+
     addChatMessage(text, "user");
+
+
 
     const payload = {
       language: getLanguage(),
@@ -960,8 +972,21 @@
     } catch (err) {
       console.error("Erro de rede em /translate:", err);
       alert("Erro ao gerar sequência: " + err.message);
+    } finally {
+      $("btnTranslate").disabled = false; // Reabilita o botão
     }
-  };
+  }
+
+  // TRADUÇÃO (gera sequência via integration/translate)
+  $("btnTranslate").onclick = translateMessage;
+
+  // Enviar mensagem ao pressionar Enter
+  $("message").addEventListener("keypress", function(event) {
+    if (event.key === "Enter") {
+      event.preventDefault(); // Previne a quebra de linha no input
+      translateMessage();
+    }
+  });
 
   function renderSequence(words) {
     sequenceCarousel.innerHTML = "";
@@ -1265,7 +1290,15 @@
           const item = document.createElement("div");
           item.className = "history-item";
           item.textContent = detected;
-          $("letterHistory").appendChild(item);
+          const historyContainer = $("letterHistory");
+          historyContainer.appendChild(item);
+
+          // Lógica para limitar o número de elementos a 20
+          const maxHistoryItems = 20;
+          while (historyContainer.children.length > maxHistoryItems) {
+            // Remove o primeiro filho (o elemento mais antigo)
+            historyContainer.removeChild(historyContainer.firstChild);
+          }
         }
 
         lastLetter = detected;
